@@ -1,0 +1,61 @@
+{
+  "name": "@soundchecklive/uef",
+  "version": "0.1.0",
+  "description": "Universal Event Format (UEF 2.0) JSON Schema, standalone validator, examples, and conformance suite for live-event data interchange.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soundchecklive/live-event-tools.git",
+    "directory": "packages/uef"
+  },
+  "homepage": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+  "bugs": {
+    "url": "https://github.com/soundchecklive/live-event-tools/issues"
+  },
+  "keywords": [
+    "uef",
+    "universal-event-format",
+    "live-events",
+    "concerts",
+    "festivals",
+    "run-of-show",
+    "json-schema",
+    "validator"
+  ],
+  "files": [
+    "dist",
+    "conformance",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-standalone.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "temporal-polyfill": "^1.0.4",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}

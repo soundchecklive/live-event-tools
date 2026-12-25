@@ -1,0 +1,285 @@
+{
+  "x-provenance": {
+    "extractedWith": "node scripts/openapi/extract-pinned-spec.mjs, reading the vendored openapi/fixtures/*.json (run from cli/)",
+    "note": "After bumping a ref in extract-config.mjs: `npm run refresh:api-client-fixtures` (needs git history for that ref), then `npm run extract:api-client-spec`, then `npm run generate:api-client`; commit pinned-operations.json, the fixtures, and the generated file together.",
+    "sources": [
+      {
+        "operationIds": [
+          "v1PublicDirectoryCitiesList",
+          "v1PublicDirectoryCitiesDetail"
+        ],
+        "ref": "6d45f3341878cfa43a363968558929fa56d65fa0",
+        "file": "docs/openapi/soundcheck.json",
+        "branch": "dev (already merged)",
+        "label": "public directory: list/detail cities",
+        "backendSource": "api-events/src/systems/public-directory/endpoints/publicDirectoryEndpoints.ts"
+      },
+      {
+        "operationIds": [
+          "v1AgentClaimsCreate",
+          "v1AgentClaimsTokenCreate"
+        ],
+        "ref": "021463a52740730ae1c664d82a50253ef4e16b29",
+        "file": "docs/openapi/soundcheck.json",
+        "branch": "main",
+        "label": "agent-claims: start/poll (device-code-style login)",
+        "backendSource": "api-events/src/systems/agent-claims/endpoints/agentClaimEndpoints.ts, agentClaimsOpenapi.ts"
+      },
+      {
+        "operationIds": [],
+        "ref": "b8f707c97077d306f5bf48ac529dc7d804ef8f38",
+        "file": "docs/openapi/public.json",
+        "branch": "dev (already merged)",
+        "label": "production API host"
+      }
+    ]
+  },
+  "server": {
+    "url": "https://api.soundchecklive.io"
+  },
+  "components": {
+    "DirectoryCity": {
+      "type": "object",
+      "required": [
+        "city_key",
+        "city",
+        "region",
+        "country",
+        "venue_count"
+      ],
+      "properties": {
+        "city_key": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string",
+          "nullable": true
+        },
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "venue_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "DirectoryVenueSummary": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "venue_type",
+        "capacity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "venue_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "capacity": {
+          "type": "integer",
+          "nullable": true
+        }
+      }
+    },
+    "PolledApiKey": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "access"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "READ_ONLY",
+            "READ_WRITE"
+          ]
+        }
+      }
+    }
+  },
+  "operations": [
+    {
+      "operationId": "v1PublicDirectoryCitiesList",
+      "method": "GET",
+      "path": "/api/v1/public/directory/cities",
+      "requestBuilderName": "buildDirectoryCitiesListRequest",
+      "requestInterfaceName": "DirectoryCitiesListRequest",
+      "pathExportName": "DIRECTORY_CITIES_PATH",
+      "response": {
+        "tsName": "DirectoryCitiesResponseBody",
+        "schema": {
+          "type": "object",
+          "required": [
+            "cities"
+          ],
+          "properties": {
+            "cities": {
+              "type": "array",
+              "items": {
+                "$ref": "DirectoryCity"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "v1PublicDirectoryCitiesDetail",
+      "method": "GET",
+      "path": "/api/v1/public/directory/cities/{cityKey}",
+      "requestBuilderName": "buildDirectoryCityDetailRequest",
+      "requestInterfaceName": "DirectoryCityDetailRequest",
+      "pathBuilderName": "directoryCityPath",
+      "pathParams": [
+        "cityKey"
+      ],
+      "response": {
+        "tsName": "DirectoryCityResponseBody",
+        "schema": {
+          "type": "object",
+          "required": [
+            "city",
+            "venues",
+            "hotels"
+          ],
+          "properties": {
+            "city": {
+              "$ref": "DirectoryCity"
+            },
+            "venues": {
+              "type": "array",
+              "items": {
+                "$ref": "DirectoryVenueSummary"
+              }
+            },
+            "hotels": {
+              "type": "array",
+              "items": {
+                "type": "unknown"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "v1AgentClaimsCreate",
+      "method": "POST",
+      "path": "/api/v1/agent-claims",
+      "requestBuilderName": "buildAgentClaimsCreateRequest",
+      "requestInterfaceName": "AgentClaimsCreateRequest",
+      "pathExportName": "AGENT_CLAIM_START_PATH",
+      "requestBody": {
+        "tsName": "StartAgentClaimRequestBody",
+        "schema": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "key_name": {
+              "type": "string"
+            },
+            "client_name": {
+              "type": "string"
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "READ_ONLY",
+                "READ_WRITE"
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "tsName": "StartAgentClaimResponseBody",
+        "schema": {
+          "type": "object",
+          "required": [
+            "claim_token",
+            "user_code",
+            "verification_uri",
+            "expires_in",
+            "interval"
+          ],
+          "properties": {
+            "claim_token": {
+              "type": "string"
+            },
+            "user_code": {
+              "type": "string"
+            },
+            "verification_uri": {
+              "type": "string"
+            },
+            "expires_in": {
+              "type": "number"
+            },
+            "interval": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "v1AgentClaimsTokenCreate",
+      "method": "POST",
+      "path": "/api/v1/agent-claims/token",
+      "requestBuilderName": "buildAgentClaimsTokenCreateRequest",
+      "requestInterfaceName": "AgentClaimsTokenCreateRequest",
+      "pathExportName": "AGENT_CLAIM_POLL_PATH",
+      "requestBody": {
+        "tsName": "PollAgentClaimRequestBody",
+        "schema": {
+          "type": "object",
+          "required": [
+            "claim_token"
+          ],
+          "properties": {
+            "claim_token": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "response": {
+        "tsName": "PollAgentClaimResponseBody",
+        "schema": {
+          "type": "object",
+          "required": [
+            "api_key",
+            "secret"
+          ],
+          "properties": {
+            "api_key": {
+              "$ref": "PolledApiKey"
+            },
+            "secret": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

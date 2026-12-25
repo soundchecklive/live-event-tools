@@ -1,0 +1,27 @@
+{
+  "name": "@soundchecklive/live-event-tools",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "packageManager": "npm@11.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soundchecklive/live-event-tools.git"
+  },
+  "homepage": "https://github.com/soundchecklive/live-event-tools#readme",
+  "bugs": {
+    "url": "https://github.com/soundchecklive/live-event-tools/issues"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "pack:check": "npm run pack:check --workspaces --if-present"
+  }
+}

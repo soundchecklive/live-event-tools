@@ -1,0 +1,9 @@
+{
+  "x-fixture-ref": "b8f707c97077d306f5bf48ac529dc7d804ef8f38",
+  "servers": [
+    {
+      "url": "https://api.soundchecklive.io",
+      "description": "Production API"
+    }
+  ]
+}

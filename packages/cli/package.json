@@ -1,0 +1,50 @@
+{
+  "name": "@soundchecklive/cli",
+  "version": "0.1.0",
+  "description": "Setup helper that wires coding agents to the Soundcheck MCP servers and skill, and browses the public directory with no key.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soundchecklive/live-event-tools.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/soundchecklive/live-event-tools/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/soundchecklive/live-event-tools/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "soundchecklive": "dist/bin/soundchecklive-cli.js",
+    "soundcheck": "dist/bin/soundchecklive-cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "postbuild": "chmod +x dist/bin/soundchecklive-cli.js",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "refresh:api-client-fixtures": "node scripts/openapi/refresh-fixtures.mjs",
+    "extract:api-client-spec": "node scripts/openapi/extract-pinned-spec.mjs",
+    "generate:api-client": "node scripts/openapi/generate.mjs"
+  },
+  "dependencies": {
+    "smol-toml": "^1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "typescript": "^5.8.3"
+  }
+}

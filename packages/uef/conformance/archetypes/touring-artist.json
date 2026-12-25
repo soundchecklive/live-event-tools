@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "touring-artist.json" },
+  "clients": [
+    {
+      "ref": "bluebird",
+      "external_id": "CL-BLUEBIRD",
+      "name": "Bluebird Artists Management",
+      "email": "routing@bluebird.example",
+      "country": "US"
+    }
+  ],
+  "venues": [
+    {
+      "ref": "showbox",
+      "external_id": "VN-SHOWBOX",
+      "name": "The Showbox",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US",
+      "capacity": 1100
+    },
+    {
+      "ref": "massey",
+      "external_id": "VN-MASSEY",
+      "name": "Massey Hall",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "CA",
+      "capacity": 2765
+    },
+    {
+      "ref": "roundhouse",
+      "external_id": "VN-ROUNDHOUSE",
+      "name": "Roundhouse",
+      "city": "London",
+      "country": "GB",
+      "capacity": 1700
+    }
+  ],
+  "projects": [
+    {
+      "ref": "tour",
+      "external_id": "TOUR-SPRING-2027",
+      "name": "Spring Tour",
+      "description": "North American and UK leg of the spring album run",
+      "client_ref": "bluebird",
+      "status": "CONFIRMED",
+      "start_date": "2027-03-04",
+      "end_date": "2027-03-12"
+    },
+    {
+      "ref": "festival",
+      "external_id": "FEST-LONDON-2027",
+      "name": "London Calling Festival 2027",
+      "status": "PLANNING",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-31"
+    }
+  ],
+  "events": [
+    {
+      "ref": "seattle",
+      "external_id": "TOUR-SEA-0304",
+      "title": "Seattle, The Showbox",
+      "event_type": "Concert",
+      "event_date": "2027-03-04",
+      "start_time": "2027-03-04T20:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "project_ref": "tour",
+      "venue_ref": "showbox",
+      "client_ref": "bluebird"
+    },
+    {
+      "ref": "toronto",
+      "external_id": "TOUR-TOR-0306",
+      "title": "Toronto, Massey Hall",
+      "event_type": "Concert",
+      "event_date": "2027-03-06",
+      "start_time": "2027-03-06T19:30:00-05:00",
+      "timezone": "America/Toronto",
+      "currency": "CAD",
+      "status": "ACTIVE",
+      "project_ref": "tour",
+      "venue_ref": "massey",
+      "client_ref": "bluebird"
+    },
+    {
+      "ref": "london",
+      "external_id": "TOUR-LON-0312",
+      "title": "London, Roundhouse",
+      "event_type": "Concert",
+      "event_date": "2027-03-12",
+      "start_time": "2027-03-12T19:00:00+00:00",
+      "timezone": "Europe/London",
+      "currency": "GBP",
+      "status": "ACTIVE",
+      "project_ref": "tour",
+      "affiliated_project_refs": ["festival"],
+      "venue_ref": "roundhouse",
+      "client_ref": "bluebird"
+    }
+  ]
+}

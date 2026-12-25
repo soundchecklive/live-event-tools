@@ -1,0 +1,632 @@
+[
+  {
+    "id": "base-minimal",
+    "title": "Minimal valid document",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "minor-version-2-7",
+    "title": "Later 2.x minor version",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.7",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "major-version-3",
+    "title": "Major version 3 is refused",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "3.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "version-1-0",
+    "title": "UEF 1.0 is no longer imported",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "1.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "padded-schema-version",
+    "title": "schema_version with a leading space",
+    "accept": true,
+    "gaps": ["schema-version-padded-reader-only"],
+    "document": {
+      "schema_version": " 2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-document",
+    "title": "Document with no records",
+    "accept": false,
+    "gaps": ["empty-document-valid-but-refused"],
+    "document": {
+      "schema_version": "2.0"
+    }
+  },
+  {
+    "id": "unknown-key",
+    "title": "Unknown top-level key",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "bogus_key": true
+    }
+  },
+  {
+    "id": "explicit-null",
+    "title": "Explicit null on an event field",
+    "accept": false,
+    "gaps": ["docs-null-wording"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "notes": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "blank-venue-ref",
+    "title": "Empty venue_ref",
+    "accept": false,
+    "gaps": ["validate-blank-refs"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "venue_ref": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "whitespace-venue-ref",
+    "title": "Whitespace-only venue_ref",
+    "accept": false,
+    "gaps": ["validate-blank-refs"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "venue_ref": "  "
+        }
+      ]
+    }
+  },
+  {
+    "id": "dangling-venue-ref",
+    "title": "venue_ref names no venue",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "venue_ref": "nowhere"
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-affiliated-project-refs",
+    "title": "affiliated_project_refs lists one project twice",
+    "accept": false,
+    "gaps": ["validate-duplicate-list-entries"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "affiliated_project_refs": ["p2", "p2"]
+        }
+      ],
+      "projects": [
+        {
+          "ref": "p1",
+          "name": "Spring Tour"
+        },
+        {
+          "ref": "p2",
+          "name": "Festivals"
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-day-phases",
+    "title": "Day lists the same phase twice",
+    "accept": false,
+    "gaps": ["validate-duplicate-list-entries"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "phases": ["SHOW", "SHOW"]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "blank-pack-item-name",
+    "title": "Pack item with a blank name and no external_id",
+    "accept": false,
+    "gaps": ["validate-blank-pack-item"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "pack_items": [
+            {
+              "name": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "padded-timezone",
+    "title": "Timezone with a leading space",
+    "accept": false,
+    "gaps": ["validate-padded-and-offset-values"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": " America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "offset-timezone",
+    "title": "Timezone given as a UTC offset",
+    "accept": false,
+    "gaps": ["validate-padded-and-offset-values"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "+05:30"
+        }
+      ]
+    }
+  },
+  {
+    "id": "padded-currency",
+    "title": "Currency with a leading space",
+    "accept": false,
+    "gaps": ["validate-padded-and-offset-values"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "currency": " USD"
+        }
+      ]
+    }
+  },
+  {
+    "id": "padded-event-date",
+    "title": "event_date with surrounding spaces",
+    "accept": false,
+    "gaps": ["validate-padded-and-offset-values"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": " 2027-04-02 ",
+          "timezone": "America/New_York"
+        }
+      ]
+    }
+  },
+  {
+    "id": "local-start-time",
+    "title": "Local date-time without an offset",
+    "accept": true,
+    "gaps": ["missed-docs-offset-required-vs-local-accepted"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "start_time": "2027-04-02T19:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "day-outside-event-span",
+    "title": "Day date outside the gig dates",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "days": [
+            {
+              "date": "2027-04-09"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "filled-shift-bogus-fee-type",
+    "title": "Fully crewed shift with an unknown fee_type",
+    "accept": false,
+    "gaps": ["filled-shift-fields-unvalidated-and-dropped"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "shifts": [
+            {
+              "title": "Load In",
+              "position": "Tech",
+              "seats": 1,
+              "fee": 100,
+              "fee_type": "BOGUS",
+              "crew": [
+                {
+                  "email": "tech@example.com"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "lead-status-bogus",
+    "title": "Lead with an unknown status",
+    "accept": false,
+    "gaps": ["lead-status-unchecked"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "leads": [
+        {
+          "name": "Jane Lead",
+          "email": "jane@example.com",
+          "event_date": "2027-06-01",
+          "status": "BOGUS"
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-role-misspelt",
+    "title": "Member role misspelt is corrected to the role it means",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "members": [
+        {
+          "email": "ann@example.com",
+          "role": "Adnim"
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-role-unknown",
+    "title": "Member role that matches no role is refused",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "members": [
+        {
+          "email": "ann@example.com",
+          "role": "Manager"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ledger-currency-word",
+    "title": "Ledger currency written as a word",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "ledger_items": [
+            {
+              "type": "RECEIVABLE",
+              "description": "Deposit",
+              "amount": 500,
+              "currency": "Dollars"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-email-malformed",
+    "title": "Member email is not an address",
+    "accept": false,
+    "gaps": ["email-format-unchecked"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "members": [
+        {
+          "email": "not-an-email"
+        }
+      ]
+    }
+  },
+  {
+    "id": "negative-performance-fee",
+    "title": "Negative default performance fee",
+    "accept": false,
+    "gaps": ["money-validation-uneven"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "default_performance_fee": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "three-decimal-fee",
+    "title": "Fee with three decimal places",
+    "accept": false,
+    "gaps": ["money-validation-uneven"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "default_performance_fee": 1.005
+        }
+      ]
+    }
+  },
+  {
+    "id": "latitude-out-of-range",
+    "title": "Latitude outside -90..90",
+    "accept": false,
+    "gaps": ["missed-coordinates-no-range"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "latitude": 500
+        }
+      ]
+    }
+  },
+  {
+    "id": "acts-case-duplicate",
+    "title": "Two acts whose names differ only by case",
+    "accept": false,
+    "gaps": ["acts-name-case-dup-accepted"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "acts": [
+        {
+          "name": "Velvet"
+        },
+        {
+          "name": "velvet"
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-inventory-external-id",
+    "title": "Two inventory rows share an external_id",
+    "accept": false,
+    "gaps": ["external-id-keyed-only"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "inventory": [
+        {
+          "name": "Mic A",
+          "external_id": "X1"
+        },
+        {
+          "name": "Mic B",
+          "external_id": "X1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "money-as-string",
+    "title": "Money given as a decimal string",
+    "accept": false,
+    "gaps": ["brief-money-decimal-string"],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York",
+          "default_performance_fee": "450.00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-without-email",
+    "title": "Member with no email",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Spring Gig",
+          "event_date": "2027-04-02",
+          "timezone": "America/New_York"
+        }
+      ],
+      "members": [
+        {
+          "first_name": "Ann",
+          "role": "Member"
+        }
+      ]
+    }
+  }
+]

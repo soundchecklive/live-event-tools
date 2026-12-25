@@ -1,0 +1,452 @@
+[
+  {
+    "id": "venue_madison-square-garden",
+    "name": "Madison Square Garden",
+    "aliases": ["MSG", "The Garden"],
+    "type": "venue",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7505,
+      "lng": -73.9934
+    },
+    "capacity": 20789,
+    "tags": ["arena", "indoor", "midtown"]
+  },
+  {
+    "id": "venue_radio-city-music-hall",
+    "name": "Radio City Music Hall",
+    "aliases": ["Radio City"],
+    "type": "venue",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7596,
+      "lng": -73.9798
+    },
+    "capacity": 5960,
+    "tags": ["theatre", "indoor", "rockefeller-center"]
+  },
+  {
+    "id": "venue_barclays-center",
+    "name": "Barclays Center",
+    "aliases": ["Barclays"],
+    "type": "venue",
+    "geo": {
+      "city": "Brooklyn",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.6826,
+      "lng": -73.9754
+    },
+    "capacity": 17732,
+    "tags": ["arena", "indoor", "brooklyn"]
+  },
+  {
+    "id": "venue_beacon-theatre",
+    "name": "Beacon Theatre",
+    "aliases": ["Beacon Theater"],
+    "type": "venue",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7784,
+      "lng": -73.9817
+    },
+    "capacity": 2894,
+    "tags": ["theatre", "indoor", "upper-west-side"]
+  },
+  {
+    "id": "venue_webster-hall",
+    "name": "Webster Hall",
+    "aliases": [],
+    "type": "venue",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7308,
+      "lng": -73.9893
+    },
+    "capacity": 2500,
+    "tags": ["club", "indoor", "east-village"]
+  },
+  {
+    "id": "venue_hollywood-bowl",
+    "name": "Hollywood Bowl",
+    "aliases": ["The Bowl"],
+    "type": "venue",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.1122,
+      "lng": -118.3394
+    },
+    "capacity": 17500,
+    "tags": ["amphitheatre", "outdoor", "hollywood-hills"]
+  },
+  {
+    "id": "venue_crypto-com-arena",
+    "name": "Crypto.com Arena",
+    "aliases": ["Staples Center", "Crypto Arena"],
+    "type": "venue",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.043,
+      "lng": -118.2673
+    },
+    "capacity": 19068,
+    "tags": ["arena", "indoor", "downtown"]
+  },
+  {
+    "id": "venue_sofi-stadium",
+    "name": "SoFi Stadium",
+    "aliases": ["SoFi"],
+    "type": "venue",
+    "geo": {
+      "city": "Inglewood",
+      "region": "CA",
+      "country": "US",
+      "lat": 33.9535,
+      "lng": -118.3392
+    },
+    "capacity": 70000,
+    "tags": ["stadium", "outdoor", "inglewood"]
+  },
+  {
+    "id": "venue_greek-theatre-la",
+    "name": "Greek Theatre",
+    "aliases": ["The Greek Theatre", "Greek Theatre Los Angeles"],
+    "type": "venue",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.1195,
+      "lng": -118.2964
+    },
+    "capacity": 5900,
+    "tags": ["amphitheatre", "outdoor", "griffith-park"]
+  },
+  {
+    "id": "venue_the-wiltern",
+    "name": "The Wiltern",
+    "aliases": ["Wiltern Theatre", "Wiltern Theater"],
+    "type": "venue",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.0619,
+      "lng": -118.3089
+    },
+    "capacity": 1850,
+    "tags": ["theatre", "indoor", "koreatown"]
+  },
+  {
+    "id": "venue_red-rocks-amphitheatre",
+    "name": "Red Rocks Amphitheatre",
+    "aliases": ["Red Rocks", "Red Rocks Park and Amphitheatre"],
+    "type": "venue",
+    "geo": {
+      "city": "Morrison",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.6654,
+      "lng": -105.2057
+    },
+    "capacity": 9525,
+    "tags": ["amphitheatre", "outdoor", "iconic", "natural"]
+  },
+  {
+    "id": "venue_ball-arena",
+    "name": "Ball Arena",
+    "aliases": ["Pepsi Center"],
+    "type": "venue",
+    "geo": {
+      "city": "Denver",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.7487,
+      "lng": -105.0077
+    },
+    "capacity": 19520,
+    "tags": ["arena", "indoor", "downtown"]
+  },
+  {
+    "id": "venue_fillmore-auditorium-denver",
+    "name": "Fillmore Auditorium",
+    "aliases": ["The Fillmore Denver", "Fillmore Auditorium Denver"],
+    "type": "venue",
+    "geo": {
+      "city": "Denver",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.7403,
+      "lng": -104.9773
+    },
+    "capacity": 3900,
+    "tags": ["theatre", "indoor", "capitol-hill"]
+  },
+  {
+    "id": "venue_bridgestone-arena",
+    "name": "Bridgestone Arena",
+    "aliases": ["Bridgestone"],
+    "type": "venue",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.1592,
+      "lng": -86.7785
+    },
+    "capacity": 17113,
+    "tags": ["arena", "indoor", "downtown"]
+  },
+  {
+    "id": "venue_ryman-auditorium",
+    "name": "Ryman Auditorium",
+    "aliases": ["The Ryman", "Mother Church of Country Music"],
+    "type": "venue",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.1612,
+      "lng": -86.7784
+    },
+    "capacity": 2362,
+    "tags": ["theatre", "indoor", "historic", "country"]
+  },
+  {
+    "id": "venue_ascend-amphitheater",
+    "name": "Ascend Amphitheater",
+    "aliases": ["Ascend Amphitheatre"],
+    "type": "venue",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.1597,
+      "lng": -86.7782
+    },
+    "capacity": 6800,
+    "tags": ["amphitheatre", "outdoor", "riverfront"]
+  },
+  {
+    "id": "venue_grand-ole-opry-house",
+    "name": "Grand Ole Opry House",
+    "aliases": ["The Opry", "Opry House"],
+    "type": "venue",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.2069,
+      "lng": -86.6921
+    },
+    "capacity": 4400,
+    "tags": ["theatre", "indoor", "country", "opryland"]
+  },
+  {
+    "id": "venue_moody-center",
+    "name": "Moody Center",
+    "aliases": ["UT Moody Center"],
+    "type": "venue",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.2808,
+      "lng": -97.7314
+    },
+    "capacity": 15000,
+    "tags": ["arena", "indoor", "campus"]
+  },
+  {
+    "id": "venue_acl-live-at-the-moody-theater",
+    "name": "ACL Live at The Moody Theater",
+    "aliases": ["ACL Live", "Moody Theater"],
+    "type": "venue",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.2653,
+      "lng": -97.7472
+    },
+    "capacity": 2750,
+    "tags": ["theatre", "indoor", "downtown", "live-music"]
+  },
+  {
+    "id": "venue_germania-insurance-amphitheater",
+    "name": "Germania Insurance Amphitheater",
+    "aliases": ["Circuit of the Americas Amphitheater", "COTA Amphitheater"],
+    "type": "venue",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.1328,
+      "lng": -97.6411
+    },
+    "capacity": 14000,
+    "tags": ["amphitheatre", "outdoor", "cota"]
+  },
+  {
+    "id": "venue_moody-amphitheater",
+    "name": "Moody Amphitheater",
+    "aliases": ["Waterloo Park Amphitheater"],
+    "type": "venue",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.2672,
+      "lng": -97.7339
+    },
+    "capacity": 5000,
+    "tags": ["amphitheatre", "outdoor", "waterloo-park"]
+  },
+  {
+    "id": "venue_united-center",
+    "name": "United Center",
+    "aliases": ["The UC"],
+    "type": "venue",
+    "geo": {
+      "city": "Chicago",
+      "region": "IL",
+      "country": "US",
+      "lat": 41.8807,
+      "lng": -87.6742
+    },
+    "capacity": 23500,
+    "tags": ["arena", "indoor", "near-west-side"]
+  },
+  {
+    "id": "venue_soldier-field",
+    "name": "Soldier Field",
+    "aliases": [],
+    "type": "venue",
+    "geo": {
+      "city": "Chicago",
+      "region": "IL",
+      "country": "US",
+      "lat": 41.8623,
+      "lng": -87.6167
+    },
+    "capacity": 61500,
+    "tags": ["stadium", "outdoor", "lakefront"]
+  },
+  {
+    "id": "venue_chase-center",
+    "name": "Chase Center",
+    "aliases": [],
+    "type": "venue",
+    "geo": {
+      "city": "San Francisco",
+      "region": "CA",
+      "country": "US",
+      "lat": 37.768,
+      "lng": -122.3877
+    },
+    "capacity": 18064,
+    "tags": ["arena", "indoor", "mission-bay"]
+  },
+  {
+    "id": "venue_oracle-park",
+    "name": "Oracle Park",
+    "aliases": ["AT&T Park", "Pac Bell Park"],
+    "type": "venue",
+    "geo": {
+      "city": "San Francisco",
+      "region": "CA",
+      "country": "US",
+      "lat": 37.7786,
+      "lng": -122.3893
+    },
+    "capacity": 41915,
+    "tags": ["stadium", "outdoor", "waterfront"]
+  },
+  {
+    "id": "venue_t-mobile-arena",
+    "name": "T-Mobile Arena",
+    "aliases": ["T Mobile Arena"],
+    "type": "venue",
+    "geo": {
+      "city": "Las Vegas",
+      "region": "NV",
+      "country": "US",
+      "lat": 36.1028,
+      "lng": -115.1785
+    },
+    "capacity": 20000,
+    "tags": ["arena", "indoor", "strip"]
+  },
+  {
+    "id": "venue_allegiant-stadium",
+    "name": "Allegiant Stadium",
+    "aliases": ["Raiders Stadium"],
+    "type": "venue",
+    "geo": {
+      "city": "Las Vegas",
+      "region": "NV",
+      "country": "US",
+      "lat": 36.0909,
+      "lng": -115.1833
+    },
+    "capacity": 65000,
+    "tags": ["stadium", "indoor-outdoor", "paradise"]
+  },
+  {
+    "id": "venue_brooklyn-steel",
+    "name": "Brooklyn Steel",
+    "aliases": [],
+    "type": "venue",
+    "geo": {
+      "city": "Brooklyn",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7191,
+      "lng": -73.9322
+    },
+    "capacity": 1800,
+    "tags": ["club", "indoor", "east-williamsburg"]
+  },
+  {
+    "id": "venue_forest-hills-stadium",
+    "name": "Forest Hills Stadium",
+    "aliases": ["Forest Hills Tennis Stadium"],
+    "type": "venue",
+    "geo": {
+      "city": "Queens",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7196,
+      "lng": -73.8448
+    },
+    "capacity": 13500,
+    "tags": ["stadium", "outdoor", "queens"]
+  },
+  {
+    "id": "venue_house-of-blues-anaheim",
+    "name": "House of Blues Anaheim",
+    "aliases": ["HOB Anaheim"],
+    "type": "venue",
+    "geo": {
+      "city": "Anaheim",
+      "region": "CA",
+      "country": "US",
+      "lat": 33.8065,
+      "lng": -117.9189
+    },
+    "capacity": 1000,
+    "tags": ["club", "indoor", "disneyland-district"]
+  }
+]

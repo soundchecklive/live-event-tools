@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "house-of-worship.json" },
+  "songs": [
+    { "title": "How Great Thou Art", "artist": "Traditional", "key": "G", "tempo": 84 },
+    { "title": "Here I Am to Worship", "artist": "Tim Hughes", "key": "E", "tempo": 76 },
+    { "title": "Way Maker", "artist": "Sinach", "key": "Bb", "tempo": 70 },
+    { "title": "Good Good Father", "artist": "Chris Tomlin", "key": "D", "tempo": 74 }
+  ],
+  "events": [
+    {
+      "ref": "service-1011",
+      "external_id": "SVC-2026-10-11",
+      "title": "Sunday Service",
+      "event_type": "Service",
+      "event_date": "2026-10-11",
+      "start_time": "2026-10-11T09:00:00-04:00",
+      "end_time": "2026-10-11T10:30:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "shifts": [
+        {
+          "title": "Sound desk",
+          "position": "Sound volunteer",
+          "seats": 2,
+          "call_start": "2026-10-11T08:00:00-04:00",
+          "call_end": "2026-10-11T10:30:00-04:00",
+          "crew": [
+            { "first_name": "Dan", "last_name": "Whitfield", "email": "dan.whitfield@example.org" }
+          ]
+        },
+        {
+          "title": "Greeters",
+          "position": "Greeter",
+          "seats": 3,
+          "call_start": "2026-10-11T08:30:00-04:00",
+          "call_end": "2026-10-11T10:00:00-04:00"
+        }
+      ]
+    },
+    {
+      "ref": "service-1018",
+      "external_id": "SVC-2026-10-18",
+      "title": "Sunday Service",
+      "event_type": "Service",
+      "event_date": "2026-10-18",
+      "start_time": "2026-10-18T09:00:00-04:00",
+      "end_time": "2026-10-18T10:30:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "shifts": [
+        {
+          "title": "Sound desk",
+          "position": "Sound volunteer",
+          "seats": 2,
+          "call_start": "2026-10-18T08:00:00-04:00",
+          "call_end": "2026-10-18T10:30:00-04:00",
+          "crew": [{ "first_name": "Maya", "last_name": "Osei", "email": "maya.osei@example.org" }]
+        },
+        {
+          "title": "Greeters",
+          "position": "Greeter",
+          "seats": 3,
+          "call_start": "2026-10-18T08:30:00-04:00",
+          "call_end": "2026-10-18T10:00:00-04:00"
+        }
+      ]
+    },
+    {
+      "ref": "service-1025",
+      "external_id": "SVC-2026-10-25",
+      "title": "Sunday Service",
+      "event_type": "Service",
+      "event_date": "2026-10-25",
+      "start_time": "2026-10-25T09:00:00-04:00",
+      "end_time": "2026-10-25T10:30:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "shifts": [
+        {
+          "title": "Sound desk",
+          "position": "Sound volunteer",
+          "seats": 2,
+          "call_start": "2026-10-25T08:00:00-04:00",
+          "call_end": "2026-10-25T10:30:00-04:00",
+          "crew": [
+            { "first_name": "Dan", "last_name": "Whitfield", "email": "dan.whitfield@example.org" }
+          ]
+        },
+        {
+          "title": "Greeters",
+          "position": "Greeter",
+          "seats": 3,
+          "call_start": "2026-10-25T08:30:00-04:00",
+          "call_end": "2026-10-25T10:00:00-04:00"
+        }
+      ]
+    },
+    {
+      "ref": "service-1101",
+      "external_id": "SVC-2026-11-01",
+      "title": "Sunday Service",
+      "event_type": "Service",
+      "event_date": "2026-11-01",
+      "start_time": "2026-11-01T09:00:00-05:00",
+      "end_time": "2026-11-01T10:30:00-05:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "shifts": [
+        {
+          "title": "Sound desk",
+          "position": "Sound volunteer",
+          "seats": 2,
+          "call_start": "2026-11-01T08:00:00-05:00",
+          "call_end": "2026-11-01T10:30:00-05:00",
+          "crew": [{ "first_name": "Maya", "last_name": "Osei", "email": "maya.osei@example.org" }]
+        },
+        {
+          "title": "Greeters",
+          "position": "Greeter",
+          "seats": 3,
+          "call_start": "2026-11-01T08:30:00-05:00",
+          "call_end": "2026-11-01T10:00:00-05:00"
+        }
+      ]
+    }
+  ]
+}

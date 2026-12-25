@@ -1,0 +1,312 @@
+{
+  "x-fixture-ref": "6d45f3341878cfa43a363968558929fa56d65fa0",
+  "paths": {
+    "/api/v1/public/directory/cities": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "cities": {
+                      "items": {
+                        "$ref": "#/components/schemas/publicdirectoryv1.City"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "cities"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "tags": [
+          "public-directory"
+        ],
+        "x-soundcheck-source": "src/systems/public-directory/endpoints/publicDirectoryEndpoints.ts",
+        "operationId": "v1PublicDirectoryCitiesList"
+      }
+    },
+    "/api/v1/public/directory/cities/{cityKey}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cityKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "city": {
+                      "$ref": "#/components/schemas/publicdirectoryv1.City"
+                    },
+                    "showcase": {
+                      "items": {
+                        "$ref": "#/components/schemas/publicdirectoryv1.ShowcaseVenue"
+                      },
+                      "type": "array"
+                    },
+                    "venues": {
+                      "items": {
+                        "$ref": "#/components/schemas/publicdirectoryv1.VenueSummary"
+                      },
+                      "type": "array"
+                    },
+                    "hotels": {
+                      "items": {
+                        "$ref": "#/components/schemas/publicdirectoryv1.HotelSummary"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "city",
+                    "showcase",
+                    "venues",
+                    "hotels"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "tags": [
+          "public-directory"
+        ],
+        "x-soundcheck-source": "src/systems/public-directory/endpoints/publicDirectoryEndpoints.ts",
+        "operationId": "v1PublicDirectoryCitiesDetail"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "publicdirectoryv1.City": {
+        "properties": {
+          "city_key": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "region": {
+            "nullable": true,
+            "type": "string"
+          },
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "venue_count": {
+            "type": "integer"
+          },
+          "venue_hotel_count": {
+            "description": "Listed hotels that also host events; not included in venue_count",
+            "type": "integer"
+          },
+          "hotel_count": {
+            "type": "integer"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "photo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_credit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/publicdirectoryv1.PhotoCredit"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "city_key",
+          "city",
+          "region",
+          "country",
+          "venue_count",
+          "venue_hotel_count",
+          "hotel_count",
+          "photo_url",
+          "photo_credit"
+        ],
+        "type": "object"
+      },
+      "publicdirectoryv1.VenueSummary": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/publicdirectoryv1.Address"
+          },
+          "venue_type": {
+            "nullable": true,
+            "type": "string"
+          },
+          "capacity": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "photo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_source": {
+            "enum": [
+              "listing",
+              "city"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_credit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/publicdirectoryv1.PhotoCredit"
+              }
+            ],
+            "nullable": true
+          },
+          "logo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "stage_count": {
+            "nullable": true,
+            "description": "Active stages the verified owner publishes; null when it publishes none",
+            "type": "integer"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/publicdirectoryv1.Usage"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "address",
+          "venue_type",
+          "capacity",
+          "latitude",
+          "longitude",
+          "photo_url",
+          "photo_source",
+          "photo_credit",
+          "logo_url",
+          "verified",
+          "stage_count",
+          "usage"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

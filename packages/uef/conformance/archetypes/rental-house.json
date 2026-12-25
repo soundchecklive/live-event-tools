@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "rental-house.json" },
+  "clients": [
+    {
+      "ref": "brightline",
+      "external_id": "CL-BRIGHTLINE",
+      "name": "Brightline Productions",
+      "email": "ops@brightline.example",
+      "city": "Nashville",
+      "state": "TN",
+      "country": "US",
+      "contacts": [
+        {
+          "name": "Jo Park",
+          "email": "jo.park@brightline.example",
+          "title": "Production Manager",
+          "is_primary": true
+        }
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "external_id": "INV-1042",
+      "name": "Shure SM58 Microphone",
+      "category": "Microphones",
+      "quantity": 24
+    },
+    {
+      "external_id": "INV-2207",
+      "name": "Yamaha CL5 Console",
+      "category": "Consoles",
+      "quantity": 2
+    },
+    {
+      "external_id": "INV-3110",
+      "name": "Martin MAC Aura Fixture",
+      "category": "Lighting",
+      "quantity": 16
+    }
+  ],
+  "events": [
+    {
+      "ref": "brightline-rental",
+      "external_id": "BL-RENTAL-2612",
+      "title": "Brightline Tour Rig, Rental",
+      "event_type": "Rental",
+      "event_date": "2026-12-07",
+      "end_date": "2026-12-11",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "client_ref": "brightline",
+      "days": [
+        {
+          "date": "2026-12-07",
+          "phases": ["PREP", "TRAVEL"],
+          "notes": "Pick up and test the rig before leaving the warehouse"
+        },
+        {
+          "date": "2026-12-08",
+          "phases": ["REHEARSAL"]
+        },
+        {
+          "date": "2026-12-09",
+          "phases": ["SHOW"]
+        },
+        {
+          "date": "2026-12-10",
+          "phases": ["SHOW"]
+        },
+        {
+          "date": "2026-12-11",
+          "phases": ["RETURN"],
+          "notes": "Check-in and inspection due by 17:00"
+        }
+      ],
+      "pack_items": [
+        {
+          "name": "Shure SM58 Microphone",
+          "external_id": "INV-1042",
+          "quantity": 12,
+          "notes": "Vocal and instrument mics"
+        },
+        {
+          "name": "Yamaha CL5 Console",
+          "external_id": "INV-2207",
+          "quantity": 1
+        },
+        {
+          "name": "Martin MAC Aura Fixture",
+          "external_id": "INV-3110",
+          "quantity": 8
+        }
+      ]
+    }
+  ]
+}

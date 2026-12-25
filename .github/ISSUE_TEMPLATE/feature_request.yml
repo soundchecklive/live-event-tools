@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement, schema addition, or new catalog entry
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@soundchecklive/uef'
+        - '@soundchecklive/cli'
+        - '@soundchecklive/places'
+        - General / new tool idea
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the use case and what you would like to add or change.
+    validations:
+      required: true

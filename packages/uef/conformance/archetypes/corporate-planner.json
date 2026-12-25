@@ -1,0 +1,98 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "corporate-planner.json" },
+  "clients": [
+    {
+      "ref": "northwind",
+      "external_id": "CL-NORTHWIND-IE",
+      "name": "Northwind Holdings",
+      "email": "events@northwind.example",
+      "city": "Dublin",
+      "country": "IE",
+      "contacts": [
+        {
+          "name": "Priya Shah",
+          "email": "priya.shah@northwind.example",
+          "title": "Head of Events",
+          "is_primary": true
+        },
+        {
+          "name": "Tom Ryan",
+          "email": "tom.ryan@northwind.example",
+          "title": "Finance Lead",
+          "is_primary": false
+        }
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "ref": "dublin-centre",
+      "external_id": "VN-DUBLIN-CENTRE",
+      "name": "The Convention Centre Dublin",
+      "city": "Dublin",
+      "country": "IE",
+      "capacity": 3000
+    }
+  ],
+  "events": [
+    {
+      "ref": "leadership-summit",
+      "external_id": "NH-SUMMIT-2026",
+      "title": "Northwind Leadership Summit 2026",
+      "event_type": "Conference",
+      "event_date": "2026-11-17",
+      "end_date": "2026-11-19",
+      "timezone": "Europe/Dublin",
+      "currency": "EUR",
+      "status": "ACTIVE",
+      "venue_ref": "dublin-centre",
+      "client_ref": "northwind",
+      "days": [
+        {
+          "date": "2026-11-17",
+          "phases": ["LOAD_IN", "SHOW"],
+          "run_of_show": [
+            { "name": "Keynote: the future of work", "start": "09:00", "end": "10:00" },
+            { "name": "Breakout A: hybrid teams", "start": "11:00", "end": "12:00" }
+          ]
+        },
+        {
+          "date": "2026-11-18",
+          "phases": ["SHOW"],
+          "run_of_show": [
+            { "name": "Day 2 keynote", "start": "09:00", "end": "10:00" },
+            { "name": "Panel: finance and planning", "start": "14:00", "end": "15:00" }
+          ]
+        },
+        {
+          "date": "2026-11-19",
+          "phases": ["SHOW", "LOAD_OUT"],
+          "run_of_show": [{ "name": "Closing session", "start": "16:00", "end": "17:00" }]
+        }
+      ],
+      "ledger_items": [
+        {
+          "external_id": "NH-DEPOSIT-01",
+          "type": "INCOME",
+          "description": "Deposit, 50 percent",
+          "amount": 15000,
+          "currency": "EUR",
+          "date": "2026-09-15",
+          "status": "PAID",
+          "counterparty_name": "Northwind Holdings"
+        },
+        {
+          "external_id": "NH-AV-01",
+          "type": "PAYABLE",
+          "description": "AV vendor deposit",
+          "amount": 2400,
+          "currency": "EUR",
+          "date": "2026-11-17",
+          "status": "UNPAID",
+          "counterparty_name": "Dublin AV Ltd"
+        }
+      ]
+    }
+  ]
+}

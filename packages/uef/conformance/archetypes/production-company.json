@@ -1,0 +1,104 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "production-company.json" },
+  "clients": [
+    {
+      "ref": "northwind",
+      "external_id": "CL-NORTHWIND",
+      "name": "Northwind Holdings",
+      "email": "events@northwind.example",
+      "city": "Baltimore",
+      "state": "MD",
+      "country": "US",
+      "contacts": [
+        {
+          "name": "Priya Shah",
+          "email": "priya.shah@northwind.example",
+          "title": "Events Director",
+          "is_primary": true
+        }
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "ref": "harbor",
+      "external_id": "VN-HARBOR",
+      "name": "Harborside Convention Center",
+      "address": "300 Harbor Way",
+      "city": "Baltimore",
+      "state": "MD",
+      "country": "US",
+      "capacity": 1200,
+      "dock": "Loading dock 4, 06:00 access",
+      "elevator": "Freight elevator B, 2 hour booking"
+    }
+  ],
+  "events": [
+    {
+      "ref": "devcon",
+      "external_id": "APX-2611",
+      "title": "Northwind DevCon 2026",
+      "event_type": "Conference",
+      "event_date": "2026-11-10",
+      "end_date": "2026-11-11",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "harbor",
+      "client_ref": "northwind",
+      "days": [
+        {
+          "date": "2026-11-10",
+          "phases": ["LOAD_IN", "SHOW"],
+          "notes": "Load-in from 06:00, doors at 09:00"
+        },
+        {
+          "date": "2026-11-11",
+          "phases": ["SHOW", "LOAD_OUT"],
+          "notes": "Strike after the closing keynote"
+        }
+      ],
+      "shifts": [
+        {
+          "title": "Audio load-in crew",
+          "position": "Audio Technician",
+          "seats": 4,
+          "call_start": "2026-11-10T06:00:00-05:00",
+          "call_end": "2026-11-10T14:00:00-05:00",
+          "fee": 45,
+          "fee_type": "HOURLY",
+          "external_id": "APX-2611-AUDIO-IN"
+        },
+        {
+          "title": "Stage strike crew",
+          "position": "Stagehand",
+          "seats": 6,
+          "call_start": "2026-11-11T19:00:00-05:00",
+          "call_end": "2026-11-11T23:00:00-05:00",
+          "fee": 32,
+          "fee_type": "HOURLY",
+          "external_id": "APX-2611-STRIKE"
+        }
+      ],
+      "pack_items": [
+        {
+          "name": "Shure SM58 Microphone",
+          "external_id": "INV-1042",
+          "quantity": 6,
+          "notes": "Podium and audience roving"
+        },
+        {
+          "name": "Yamaha CL5 Console",
+          "external_id": "INV-2207",
+          "quantity": 1
+        },
+        {
+          "name": "Clearcom Intercom Beltpack",
+          "quantity": 10,
+          "notes": "Stage and FOH comms"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+[
+  {
+    "id": "hotel_the-plaza-new-york",
+    "name": "The Plaza Hotel",
+    "aliases": ["The Plaza", "Plaza Hotel NYC"],
+    "type": "hotel",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7645,
+      "lng": -73.9744
+    },
+    "rooms": 282,
+    "tags": ["luxury", "midtown", "historic"]
+  },
+  {
+    "id": "hotel_marriott-marquis-nyc",
+    "name": "New York Marriott Marquis",
+    "aliases": ["Marriott Marquis NYC", "Marriott Marquis", "NY Marriott Marquis"],
+    "type": "hotel",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7586,
+      "lng": -73.9857
+    },
+    "rooms": 1956,
+    "tags": ["times-square", "downtown", "convention"]
+  },
+  {
+    "id": "hotel_waldorf-astoria-new-york",
+    "name": "Waldorf Astoria New York",
+    "aliases": ["Waldorf Astoria", "The Waldorf"],
+    "type": "hotel",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.7566,
+      "lng": -73.9742
+    },
+    "rooms": 375,
+    "tags": ["luxury", "midtown", "historic"]
+  },
+  {
+    "id": "hotel_pod-times-square",
+    "name": "Pod Times Square",
+    "aliases": ["Pod Hotel Times Square"],
+    "type": "hotel",
+    "geo": {
+      "city": "New York",
+      "region": "NY",
+      "country": "US",
+      "lat": 40.759,
+      "lng": -73.9915
+    },
+    "rooms": 665,
+    "tags": ["boutique", "times-square", "budget-friendly"]
+  },
+  {
+    "id": "hotel_the-beverly-hills-hotel",
+    "name": "The Beverly Hills Hotel",
+    "aliases": ["Beverly Hills Hotel", "The Pink Palace"],
+    "type": "hotel",
+    "geo": {
+      "city": "Beverly Hills",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.0819,
+      "lng": -118.4137
+    },
+    "rooms": 208,
+    "tags": ["luxury", "beverly-hills", "historic"]
+  },
+  {
+    "id": "hotel_westin-bonaventure",
+    "name": "The Westin Bonaventure Hotel & Suites",
+    "aliases": ["Bonaventure Hotel", "Westin Bonaventure"],
+    "type": "hotel",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.0522,
+      "lng": -118.2567
+    },
+    "rooms": 1358,
+    "tags": ["downtown", "convention", "high-rise"]
+  },
+  {
+    "id": "hotel_line-hotel-la",
+    "name": "The Line Hotel LA",
+    "aliases": ["The Line Hotel", "Line LA"],
+    "type": "hotel",
+    "geo": {
+      "city": "Los Angeles",
+      "region": "CA",
+      "country": "US",
+      "lat": 34.0626,
+      "lng": -118.3008
+    },
+    "rooms": 388,
+    "tags": ["boutique", "koreatown", "design"]
+  },
+  {
+    "id": "hotel_ritz-carlton-denver",
+    "name": "The Ritz-Carlton Denver",
+    "aliases": ["Ritz Carlton Denver"],
+    "type": "hotel",
+    "geo": {
+      "city": "Denver",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.7436,
+      "lng": -104.9958
+    },
+    "rooms": 202,
+    "tags": ["luxury", "downtown", "lodo"]
+  },
+  {
+    "id": "hotel_grand-hyatt-denver",
+    "name": "Grand Hyatt Denver",
+    "aliases": ["Hyatt Denver Downtown"],
+    "type": "hotel",
+    "geo": {
+      "city": "Denver",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.7433,
+      "lng": -104.9955
+    },
+    "rooms": 516,
+    "tags": ["downtown", "convention", "business"]
+  },
+  {
+    "id": "hotel_the-hermitage-nashville",
+    "name": "The Hermitage Hotel",
+    "aliases": ["Hermitage Hotel Nashville"],
+    "type": "hotel",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.1647,
+      "lng": -86.7842
+    },
+    "rooms": 122,
+    "tags": ["luxury", "downtown", "historic"]
+  },
+  {
+    "id": "hotel_omni-nashville",
+    "name": "Omni Nashville Hotel",
+    "aliases": ["Omni Nashville"],
+    "type": "hotel",
+    "geo": {
+      "city": "Nashville",
+      "region": "TN",
+      "country": "US",
+      "lat": 36.1595,
+      "lng": -86.7786
+    },
+    "rooms": 800,
+    "tags": ["downtown", "convention", "connected-arena"]
+  },
+  {
+    "id": "hotel_fairmont-austin",
+    "name": "Fairmont Austin",
+    "aliases": [],
+    "type": "hotel",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.2627,
+      "lng": -97.7428
+    },
+    "rooms": 1048,
+    "tags": ["downtown", "convention", "luxury"]
+  },
+  {
+    "id": "hotel_hotel-van-zandt",
+    "name": "Hotel Van Zandt",
+    "aliases": ["Van Zandt Austin"],
+    "type": "hotel",
+    "geo": {
+      "city": "Austin",
+      "region": "TX",
+      "country": "US",
+      "lat": 30.2631,
+      "lng": -97.7396
+    },
+    "rooms": 319,
+    "tags": ["boutique", "rainey-street", "live-music"]
+  },
+  {
+    "id": "hotel_palmer-house-hilton",
+    "name": "Palmer House Hilton",
+    "aliases": ["Palmer House", "Palmer House Chicago"],
+    "type": "hotel",
+    "geo": {
+      "city": "Chicago",
+      "region": "IL",
+      "country": "US",
+      "lat": 41.8803,
+      "lng": -87.6271
+    },
+    "rooms": 1641,
+    "tags": ["historic", "loop", "downtown"]
+  },
+  {
+    "id": "hotel_fairmont-san-francisco",
+    "name": "Fairmont San Francisco",
+    "aliases": ["Fairmont Hotel SF"],
+    "type": "hotel",
+    "geo": {
+      "city": "San Francisco",
+      "region": "CA",
+      "country": "US",
+      "lat": 37.7924,
+      "lng": -122.4103
+    },
+    "rooms": 591,
+    "tags": ["luxury", "nob-hill", "historic"]
+  },
+  {
+    "id": "hotel_bellagio-las-vegas",
+    "name": "Bellagio Hotel & Casino",
+    "aliases": ["Bellagio", "Bellagio Las Vegas"],
+    "type": "hotel",
+    "geo": {
+      "city": "Las Vegas",
+      "region": "NV",
+      "country": "US",
+      "lat": 36.1129,
+      "lng": -115.1765
+    },
+    "rooms": 3933,
+    "tags": ["luxury", "strip", "resort-casino"]
+  },
+  {
+    "id": "hotel_morrison-cliff-house",
+    "name": "Cliff House Lodge & Hot Tub Cottages",
+    "aliases": ["Cliff House Morrison"],
+    "type": "hotel",
+    "geo": {
+      "city": "Morrison",
+      "region": "CO",
+      "country": "US",
+      "lat": 39.6534,
+      "lng": -105.1912
+    },
+    "rooms": 20,
+    "tags": ["boutique", "red-rocks-area", "lodging"]
+  }
+]

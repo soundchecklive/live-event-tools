@@ -1,0 +1,92 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "dj.json" },
+  "venues": [
+    {
+      "ref": "velvet-lounge",
+      "external_id": "VN-VELVET-LOUNGE",
+      "name": "Velvet Lounge",
+      "address": "88 Crown Street",
+      "city": "Brooklyn",
+      "state": "NY",
+      "country": "US",
+      "capacity": 300,
+      "venue_type": "Lounge"
+    }
+  ],
+  "events": [
+    {
+      "ref": "residency-week-1",
+      "external_id": "RES-2026-W1",
+      "title": "Friday Residency, Week 1",
+      "event_type": "Residency",
+      "event_date": "2026-10-16",
+      "start_time": "2026-10-16T22:00:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "velvet-lounge",
+      "days": [
+        {
+          "date": "2026-10-16",
+          "phases": ["SHOW"],
+          "run_of_show": [
+            { "name": "Opening set", "start": "22:00" },
+            { "name": "Last call", "start": "23:30" },
+            { "name": "After-hours set", "start": "01:00", "days_later": 1, "end": "02:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "residency-week-2",
+      "external_id": "RES-2026-W2",
+      "title": "Friday Residency, Week 2",
+      "event_type": "Residency",
+      "event_date": "2026-10-23",
+      "start_time": "2026-10-23T22:00:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "velvet-lounge"
+    },
+    {
+      "ref": "residency-week-3",
+      "external_id": "RES-2026-W3",
+      "title": "Friday Residency, Week 3",
+      "event_type": "Residency",
+      "event_date": "2026-10-30",
+      "start_time": "2026-10-30T22:00:00-04:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "velvet-lounge"
+    },
+    {
+      "ref": "residency-week-4",
+      "external_id": "RES-2026-W4",
+      "title": "Friday Residency, Week 4",
+      "event_type": "Residency",
+      "event_date": "2026-11-06",
+      "start_time": "2026-11-06T22:00:00-05:00",
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "velvet-lounge"
+    }
+  ],
+  "leads": [
+    {
+      "name": "Priya Nand",
+      "email": "priya.nand@example.com",
+      "phone": "+1 555 867 5309",
+      "event_date": "2026-10-16",
+      "event_ref": "residency-week-1",
+      "event_type": "Private party",
+      "location": "Velvet Lounge, Brooklyn NY",
+      "budget": "$1,200",
+      "message": "Booking the after-hours set for a 40th birthday on this night",
+      "status": "PENDING"
+    }
+  ]
+}

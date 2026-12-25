@@ -1,0 +1,376 @@
+{
+  "x-fixture-ref": "021463a52740730ae1c664d82a50253ef4e16b29",
+  "paths": {
+    "/api/v1/agent-claims": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/agentclaimsv1.StartAgentClaimResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "HTTP 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.APIError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.APIError"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "tags": [
+          "agent-claims"
+        ],
+        "x-soundcheck-source": "src/systems/agent-claims/endpoints/agentClaimEndpoints.ts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "description": "Agent claim start request",
+              "summary": "request",
+              "schema": {
+                "$ref": "#/components/schemas/agentclaimsv1.StartAgentClaimRequest"
+              }
+            }
+          },
+          "description": "Agent claim start request"
+        },
+        "operationId": "v1AgentClaimsCreate"
+      }
+    },
+    "/api/v1/agent-claims/token": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/agentclaimsv1.PollAgentClaimResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "HTTP 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/utils.APIError"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "tags": [
+          "agent-claims"
+        ],
+        "x-soundcheck-source": "src/systems/agent-claims/endpoints/agentClaimEndpoints.ts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "description": "Agent claim poll request",
+              "summary": "request",
+              "schema": {
+                "$ref": "#/components/schemas/agentclaimsv1.PollAgentClaimRequest"
+              }
+            }
+          },
+          "required": true,
+          "description": "Agent claim poll request"
+        },
+        "operationId": "v1AgentClaimsTokenCreate"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "publicdirectoryv1.City": {
+        "properties": {
+          "city_key": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "region": {
+            "nullable": true,
+            "type": "string"
+          },
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "venue_count": {
+            "type": "integer"
+          },
+          "venue_hotel_count": {
+            "description": "Listed hotels that also host events; not included in venue_count",
+            "type": "integer"
+          },
+          "hotel_count": {
+            "type": "integer"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "photo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_credit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/publicdirectoryv1.PhotoCredit"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "city_key",
+          "city",
+          "region",
+          "country",
+          "venue_count",
+          "venue_hotel_count",
+          "hotel_count",
+          "photo_url",
+          "photo_credit"
+        ],
+        "type": "object"
+      },
+      "publicdirectoryv1.VenueSummary": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/publicdirectoryv1.Address"
+          },
+          "venue_type": {
+            "nullable": true,
+            "type": "string"
+          },
+          "capacity": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "photo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_source": {
+            "enum": [
+              "listing",
+              "city"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "photo_credit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/publicdirectoryv1.PhotoCredit"
+              }
+            ],
+            "nullable": true
+          },
+          "logo_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "stage_count": {
+            "nullable": true,
+            "description": "Active stages the verified owner publishes; null when it publishes none",
+            "type": "integer"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/publicdirectoryv1.Usage"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "address",
+          "venue_type",
+          "capacity",
+          "latitude",
+          "longitude",
+          "photo_url",
+          "photo_source",
+          "photo_credit",
+          "logo_url",
+          "verified",
+          "stage_count",
+          "usage"
+        ],
+        "type": "object"
+      },
+      "agentclaimsv1.PolledApiKey": {
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "access"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "access": {
+            "enum": [
+              "READ_ONLY",
+              "READ_WRITE"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "agentclaimsv1.StartAgentClaimRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "key_name": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "client_name": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "access": {
+            "enum": [
+              "READ_ONLY",
+              "READ_WRITE"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "agentclaimsv1.StartAgentClaimResponse": {
+        "additionalProperties": false,
+        "required": [
+          "claim_token",
+          "user_code",
+          "verification_uri",
+          "expires_in",
+          "interval"
+        ],
+        "properties": {
+          "claim_token": {
+            "type": "string"
+          },
+          "user_code": {
+            "type": "string"
+          },
+          "verification_uri": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "number"
+          },
+          "interval": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "agentclaimsv1.PollAgentClaimRequest": {
+        "additionalProperties": false,
+        "required": [
+          "claim_token"
+        ],
+        "properties": {
+          "claim_token": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "agentclaimsv1.PollAgentClaimResponse": {
+        "additionalProperties": false,
+        "required": [
+          "api_key",
+          "secret"
+        ],
+        "properties": {
+          "api_key": {
+            "$ref": "#/components/schemas/agentclaimsv1.PolledApiKey"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

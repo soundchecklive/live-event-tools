@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a bug in @soundchecklive/uef, @soundchecklive/cli, or @soundchecklive/places
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@soundchecklive/uef'
+        - '@soundchecklive/cli'
+        - '@soundchecklive/places'
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal snippet, command, or JSON document (no secrets or private data).
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: v24.23.0

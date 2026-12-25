@@ -1,0 +1,136 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "festival-organizer.json" },
+  "clients": [
+    {
+      "ref": "riverside",
+      "external_id": "CL-RIVERSIDE",
+      "name": "Riverside Events Collective",
+      "email": "production@riverside.example",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US"
+    }
+  ],
+  "venues": [
+    {
+      "ref": "main-stage",
+      "external_id": "STAGE-MAIN",
+      "name": "Riverside Main Stage",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US",
+      "capacity": 8000,
+      "venue_type": "Outdoor stage"
+    },
+    {
+      "ref": "side-tent",
+      "external_id": "STAGE-TENT",
+      "name": "Riverside Side Tent",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US",
+      "capacity": 1200,
+      "venue_type": "Tent stage"
+    }
+  ],
+  "acts": [
+    {
+      "ref": "velvet",
+      "external_id": "ACT-VELVET",
+      "name": "The Velvet Hours",
+      "is_external": true
+    },
+    {
+      "ref": "tidewater",
+      "external_id": "ACT-TIDEWATER",
+      "name": "Tidewater Choir",
+      "is_external": false
+    },
+    {
+      "ref": "night-owl",
+      "external_id": "ACT-NIGHTOWL",
+      "name": "Night Owl Trio",
+      "is_external": true
+    }
+  ],
+  "projects": [
+    {
+      "ref": "festival",
+      "external_id": "RSF-2027",
+      "name": "Riverside Festival 2027",
+      "client_ref": "riverside",
+      "status": "CONFIRMED",
+      "start_date": "2027-06-11",
+      "end_date": "2027-06-13"
+    }
+  ],
+  "events": [
+    {
+      "ref": "main-stage-weekend",
+      "external_id": "RSF-2027-MAIN",
+      "project_ref": "festival",
+      "title": "Riverside Festival 2027, Main Stage",
+      "event_type": "Festival",
+      "event_date": "2027-06-11",
+      "end_date": "2027-06-13",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "main-stage",
+      "client_ref": "riverside",
+      "days": [
+        {
+          "date": "2027-06-11",
+          "phases": ["LOAD_IN", "SHOW"],
+          "run_of_show": [
+            { "name": "Stage load-in", "start": "08:00", "end": "12:00" },
+            { "name": "Opening set", "start": "17:00", "end": "17:45", "act_ref": "night-owl" }
+          ]
+        },
+        {
+          "date": "2027-06-12",
+          "phases": ["SHOW"],
+          "run_of_show": [
+            { "name": "Headline set", "start": "21:00", "end": "22:30", "act_ref": "velvet" }
+          ]
+        },
+        {
+          "date": "2027-06-13",
+          "phases": ["SHOW", "LOAD_OUT"],
+          "run_of_show": [
+            { "name": "Closing choir", "start": "19:30", "end": "20:30", "act_ref": "tidewater" }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "side-tent-weekend",
+      "external_id": "RSF-2027-TENT",
+      "project_ref": "festival",
+      "title": "Riverside Festival 2027, Side Tent",
+      "event_type": "Festival",
+      "event_date": "2027-06-11",
+      "end_date": "2027-06-13",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "side-tent",
+      "client_ref": "riverside",
+      "days": [
+        {
+          "date": "2027-06-11",
+          "phases": ["LOAD_IN", "SHOW"]
+        },
+        {
+          "date": "2027-06-12",
+          "phases": ["SHOW"]
+        },
+        {
+          "date": "2027-06-13",
+          "phases": ["SHOW", "LOAD_OUT"]
+        }
+      ]
+    }
+  ]
+}

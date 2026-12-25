@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "venue.json" },
+  "clients": [
+    {
+      "ref": "blue-note",
+      "external_id": "PROMO-BLUE-NOTE",
+      "name": "Blue Note Presents",
+      "email": "bookings@bluenote-presents.example",
+      "city": "Portland",
+      "state": "OR",
+      "country": "US",
+      "contacts": [
+        {
+          "name": "Sam Rhee",
+          "email": "sam.rhee@bluenote-presents.example",
+          "title": "Booking Agent",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "ref": "cascade",
+      "external_id": "PROMO-CASCADE",
+      "name": "Cascade Concerts",
+      "email": "shows@cascade-concerts.example",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US",
+      "contacts": [
+        {
+          "name": "Lena Brooks",
+          "email": "lena.brooks@cascade-concerts.example",
+          "title": "Promoter",
+          "is_primary": true
+        }
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "ref": "lantern",
+      "external_id": "VN-LANTERN",
+      "name": "The Lantern Room",
+      "address": "1420 Alder Street",
+      "city": "Portland",
+      "state": "OR",
+      "country": "US",
+      "capacity": 450,
+      "venue_type": "Club",
+      "load_in": "Alley door, 14:00 to 17:00",
+      "amenities": ["Green room", "Backline"]
+    }
+  ],
+  "projects": [
+    {
+      "ref": "series",
+      "external_id": "SERIES-LANTERN-WINTER-2027",
+      "name": "Lantern Room Winter Series 2027",
+      "status": "CONFIRMED",
+      "start_date": "2027-01-15",
+      "end_date": "2027-02-05"
+    }
+  ],
+  "events": [
+    {
+      "ref": "night-1",
+      "external_id": "LR-2027-01-15",
+      "project_ref": "series",
+      "title": "Winter Series, Night 1",
+      "event_type": "Concert",
+      "event_date": "2027-01-15",
+      "timezone": "America/Los_Angeles",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "lantern",
+      "client_ref": "blue-note"
+    },
+    {
+      "ref": "night-2",
+      "external_id": "LR-2027-01-22",
+      "project_ref": "series",
+      "title": "Winter Series, Night 2",
+      "event_type": "Concert",
+      "event_date": "2027-01-22",
+      "timezone": "America/Los_Angeles",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "lantern",
+      "client_ref": "cascade"
+    },
+    {
+      "ref": "night-3",
+      "external_id": "LR-2027-01-29",
+      "project_ref": "series",
+      "title": "Winter Series, Night 3",
+      "event_type": "Concert",
+      "event_date": "2027-01-29",
+      "timezone": "America/Los_Angeles",
+      "currency": "USD",
+      "status": "ACTIVE",
+      "venue_ref": "lantern",
+      "client_ref": "blue-note"
+    },
+    {
+      "ref": "hold-feb",
+      "external_id": "LR-2027-02-05-HOLD",
+      "title": "Hold, Cascade showcase",
+      "event_type": "Showcase",
+      "event_date": "2027-02-05",
+      "timezone": "America/Los_Angeles",
+      "currency": "USD",
+      "status": "DRAFT",
+      "venue_ref": "lantern",
+      "client_ref": "cascade",
+      "notes": "Held for 14 days pending the promoter's deposit"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+import { parseArgs } from './args.ts';
+import { CLIENTS } from './clients.ts';
+import { isClientId, runInit } from './commands/init.ts';
+import { runDoctorCommand } from './commands/doctor.ts';
+import { runDirectoryCitiesCommand, runDirectoryVenuesCommand } from './commands/directory.ts';
+import { runLoginCommand } from './commands/login.ts';
+import { runUndoCommand } from './commands/undo.ts';
+import type { AgentClaimFetch } from './agentClaims.ts';
+import { bestEffortOpenInBrowser } from './browser.ts';
+import type { DirectoryFetch } from './directory.ts';
+import { resolveApiUrl, API_URL_ENV_VAR } from './urls.ts';
+import type { AgentFormat, ClientId } from './types.ts';
+
+const CLIENT_IDS_LIST = CLIENTS.map((client) => client.id).join('|');
+
+const HELP = `soundchecklive (alias: soundcheck) - set up coding agents for Soundcheck, browse the public directory with no key
+
+Usage:
+  soundchecklive init [--client <${CLIENT_IDS_LIST}>] [--public] [--dry-run] [--yes] [--agent <json|markdown>]
+  soundchecklive doctor [--agent <json|markdown>]
+  soundchecklive undo
+  soundchecklive init undo
+  soundchecklive directory cities [--api-url <url>] [--agent <json|markdown>]
+  soundchecklive directory venues --city <key> [--api-url <url>] [--agent <json|markdown>]
+  soundchecklive login [--api-url <url>] [--env-file <path>] [--no-open] [--agent <json|markdown>]
+
+init with no --client detects installed clients and, in a terminal, asks which to configure.
+--dry-run always prints the plan and writes nothing. --yes applies the exact plan shown.
+undo removes only what a prior init wrote, and leaves any other edits to the same files alone.
+directory cities / venues call the public directory API; no key is needed or ever sent.
+login starts a browser-approval key claim, shows the code to approve it with, and waits for it;
+the approved key is saved locally (never printed) to ~/.config/soundcheck/credentials.json, or to
+--env-file <path> if given. --no-open skips auto-opening a browser even in a terminal.
+--api-url (or ${API_URL_ENV_VAR}) overrides the API host for directory and login; defaults to
+https://api.soundchecklive.io.
+`;
+
+function parseAgent(value: string | undefined): AgentFormat | undefined {
+  if (value === undefined) return undefined;
+  if (value === 'json' || value === 'markdown') return value;
+  throw new Error(`--agent must be "json" or "markdown" (got "${value}")`);
+}
+
+function parseClientIds(values: string[]): ClientId[] {
+  return values.map((value) => {
+    if (!isClientId(value)) throw new Error(`unknown client "${value}" (expected one of: ${CLIENT_IDS_LIST})`);
+    return value;
+  });
+}
+
+export interface CliIO {
+  cwd: string;
+  homeDir: string;
+  isTTY: boolean;
+  stdin: NodeJS.ReadableStream;
+  stdout: NodeJS.WritableStream;
+  stderr: NodeJS.WritableStream;
+  fetchImpl: typeof fetch;
+  env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
+}
+
+export async function run(argv: string[], io: CliIO): Promise<number> {
+  const [command, ...rest] = argv;
+  try {
+    if (command === undefined || command === '--help' || command === '-h') {
+      io.stdout.write(HELP);
+      return 0;
+    }
+    if (command === 'undo') {
+      return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parseArgs(rest).agent), stdout: io.stdout });
+    }
+    if (command === 'init') {
+      if (rest[0] === 'undo') {
+        const parsed = parseArgs(rest.slice(1));
+        return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout });
+      }
+      const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      return runInit({
+        clientIds: parseClientIds(parsed.client),
+        dryRun: parsed.dryRun,
+        yes: parsed.yes,
+        includePublic: parsed.includePublic,
+        agent: parseAgent(parsed.agent),
+        cwd: io.cwd,
+        homeDir: io.homeDir,
+        isTTY: io.isTTY,
+        stdin: io.stdin,
+        stdout: io.stdout,
+      });
+    }
+    if (command === 'doctor') {
+      const parsed = parseArgs(rest);
+      return await runDoctorCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout, fetchImpl: io.fetchImpl });
+    }
+    if (command === 'login') {
+      const parsed = parseArgs(rest);
+      const apiUrl = resolveApiUrl({ flag: parsed.apiUrl, env: io.env?.[API_URL_ENV_VAR] });
+      return await runLoginCommand({
+        agent: parseAgent(parsed.agent),
+        stdout: io.stdout,
+        stderr: io.stderr,
+        fetchImpl: io.fetchImpl as AgentClaimFetch,
+        apiUrl,
+        homeDir: io.homeDir,
+        isTTY: io.isTTY,
+        noOpen: parsed.noOpen,
+        envFile: parsed.envFile,
+        openBrowser: bestEffortOpenInBrowser,
+        signal: io.signal,
+      });
+    }
+    if (command === 'directory') {
+      const [subcommand, ...directoryRest] = rest;
+      const parsed = parseArgs(directoryRest);
+      const apiUrl = resolveApiUrl({ flag: parsed.apiUrl, env: io.env?.[API_URL_ENV_VAR] });
+      const directoryOptions = {
+        city: parsed.city,
+        agent: parseAgent(parsed.agent),
+        apiUrl,
+        stdout: io.stdout,
+        fetchImpl: io.fetchImpl as DirectoryFetch,
+      };
+      if (subcommand === 'cities') return await runDirectoryCitiesCommand(directoryOptions);
+      if (subcommand === 'venues') return await runDirectoryVenuesCommand(directoryOptions);
+      io.stderr.write(renderError(`unknown directory subcommand: ${subcommand ?? ''}`, directoryRest));
+      return 2;
+    }
+    const message = `unknown command: ${command}`;
+    io.stderr.write(renderError(message, rest));
+    return 2;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    io.stderr.write(renderError(message, rest));
+    return 1;
+  }
+}
+
+function renderError(message: string, rest: string[]): string {
+  let agent: AgentFormat | undefined;
+  try {
+    agent = parseAgent(parseArgs(rest).agent);
+  } catch {
+    agent = undefined;
+  }
+  if (agent === 'json') return `${JSON.stringify({ command: 'error', error: message }, null, 2)}\n`;
+  if (agent === 'markdown') return `# Soundcheck CLI error\n\n${message}\n`;
+  return `${message}\n`;
+}

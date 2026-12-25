@@ -1,0 +1,190 @@
+{
+  "schema_version": "2.0",
+  "source": { "type": "PASTE", "name": "wedding-band.json" },
+  "clients": [
+    {
+      "ref": "chen",
+      "external_id": "CL-2025-CHEN",
+      "name": "Mei and Leo Chen",
+      "email": "mei.chen@example.com",
+      "phone": "+1 555 010 1001",
+      "contacts": [
+        {
+          "name": "Mei Chen",
+          "email": "mei.chen@example.com",
+          "phone": "+1 555 010 1001",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "ref": "okafor",
+      "external_id": "CL-2025-OKAFOR",
+      "name": "Ada and Tunde Okafor",
+      "email": "ada.okafor@example.com",
+      "phone": "+1 555 010 1002",
+      "contacts": [{ "name": "Ada Okafor", "email": "ada.okafor@example.com", "is_primary": true }]
+    },
+    {
+      "ref": "larkin",
+      "external_id": "CL-2026-LARKIN",
+      "name": "Grace and Owen Larkin",
+      "email": "grace.larkin@example.com",
+      "phone": "+1 555 010 1003",
+      "contacts": [
+        { "name": "Grace Larkin", "email": "grace.larkin@example.com", "is_primary": true }
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "ref": "garden",
+      "external_id": "VN-GARDEN",
+      "name": "The Garden Pavilion",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US",
+      "capacity": 240
+    },
+    {
+      "ref": "barn",
+      "external_id": "VN-BARN",
+      "name": "Lakeside Barn",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US",
+      "capacity": 180
+    }
+  ],
+  "members": [
+    {
+      "email": "dana.reyes@example.com",
+      "first_name": "Dana",
+      "last_name": "Reyes",
+      "positions": [{ "name": "Lead Vocals", "rating": 5 }]
+    },
+    {
+      "email": "sam.price@example.com",
+      "first_name": "Sam",
+      "last_name": "Price",
+      "positions": [{ "name": "Keys", "rating": 4 }]
+    },
+    {
+      "email": "jordan.kim@example.com",
+      "first_name": "Jordan",
+      "last_name": "Kim",
+      "positions": [{ "name": "Bass", "rating": 4 }]
+    },
+    {
+      "email": "rae.mendez@example.com",
+      "first_name": "Rae",
+      "last_name": "Mendez",
+      "positions": [{ "name": "Drums", "rating": 5 }]
+    },
+    {
+      "email": "theo.brandt@example.com",
+      "first_name": "Theo",
+      "last_name": "Brandt",
+      "positions": [{ "name": "Guitar", "rating": 4 }]
+    },
+    {
+      "email": "nina.vale@example.com",
+      "first_name": "Nina",
+      "last_name": "Vale",
+      "positions": [{ "name": "Saxophone", "rating": 3 }]
+    }
+  ],
+  "songs": [
+    { "title": "At Last", "artist": "Etta James", "key": "Ab", "tempo": 72, "duration": 183 },
+    {
+      "title": "Thinking Out Loud",
+      "artist": "Ed Sheeran",
+      "key": "D",
+      "tempo": 79,
+      "duration": 281
+    },
+    {
+      "title": "Can't Help Falling in Love",
+      "artist": "Elvis Presley",
+      "key": "C",
+      "tempo": 66,
+      "duration": 180
+    },
+    { "title": "Marry You", "artist": "Bruno Mars", "key": "F", "tempo": 150, "duration": 230 },
+    { "title": "Perfect", "artist": "Ed Sheeran", "key": "Ab", "tempo": 63, "duration": 263 }
+  ],
+  "setlists": [
+    {
+      "title": "Reception set",
+      "is_template": false,
+      "sets": [
+        {
+          "name": "Dinner",
+          "title": "Dinner set",
+          "order": 1,
+          "songs": [
+            { "title": "At Last", "artist": "Etta James" },
+            { "title": "Thinking Out Loud", "artist": "Ed Sheeran" }
+          ]
+        },
+        {
+          "name": "Dance floor",
+          "title": "Dance floor",
+          "order": 2,
+          "songs": [
+            { "title": "Marry You", "artist": "Bruno Mars" },
+            { "title": "Perfect", "artist": "Ed Sheeran" },
+            { "title": "Can't Help Falling in Love", "artist": "Elvis Presley" }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "ref": "chen-wedding",
+      "external_id": "WED-2025-0614",
+      "title": "Chen Wedding Reception",
+      "event_type": "Wedding",
+      "event_date": "2025-06-14",
+      "start_time": "2025-06-14T17:00:00-05:00",
+      "end_time": "2025-06-14T23:00:00-05:00",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "COMPLETED",
+      "default_performance_fee": 3200,
+      "venue_ref": "garden",
+      "client_ref": "chen"
+    },
+    {
+      "ref": "okafor-wedding",
+      "external_id": "WED-2025-0920",
+      "title": "Okafor Wedding Reception",
+      "event_type": "Wedding",
+      "event_date": "2025-09-20",
+      "start_time": "2025-09-20T18:00:00-05:00",
+      "end_time": "2025-09-21T00:00:00-05:00",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "COMPLETED",
+      "default_performance_fee": 2800,
+      "venue_ref": "barn",
+      "client_ref": "okafor"
+    },
+    {
+      "ref": "larkin-wedding",
+      "external_id": "WED-2026-0516",
+      "title": "Larkin Wedding Reception",
+      "event_type": "Wedding",
+      "event_date": "2026-05-16",
+      "start_time": "2026-05-16T16:30:00-05:00",
+      "end_time": "2026-05-16T22:30:00-05:00",
+      "timezone": "America/Chicago",
+      "currency": "USD",
+      "status": "COMPLETED",
+      "default_performance_fee": 3400,
+      "venue_ref": "garden",
+      "client_ref": "larkin"
+    }
+  ]
+}

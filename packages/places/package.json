@@ -1,0 +1,55 @@
+{
+  "name": "@soundchecklive/places",
+  "version": "0.1.0",
+  "description": "Curated public live-event venues and hotels reference catalog with typed search and lookup helpers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./venues.json": "./data/venues.json",
+    "./hotels.json": "./data/hotels.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soundchecklive/live-event-tools.git",
+    "directory": "packages/places"
+  },
+  "homepage": "https://github.com/soundchecklive/live-event-tools/tree/main/packages/places#readme",
+  "bugs": {
+    "url": "https://github.com/soundchecklive/live-event-tools/issues"
+  },
+  "keywords": [
+    "live-events",
+    "venues",
+    "hotels",
+    "concerts",
+    "touring",
+    "dataset",
+    "catalog"
+  ],
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "typescript": "^5.8.3"
+  }
+}
