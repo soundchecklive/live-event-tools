@@ -17,6 +17,8 @@ export interface ApiCommandOptions {
   homeDir: string;
   env?: NodeJS.ProcessEnv | undefined;
   includePublic: boolean;
+  raw?: boolean | undefined;
+  timeoutMs?: number | undefined;
   method?: string | undefined;
   path?: string | undefined;
   query: string[];
@@ -136,6 +138,7 @@ export async function runApiCommand(options: ApiCommandOptions): Promise<number>
     ...(body !== undefined ? { body } : {}),
     ...(!options.includePublic && loaded.apiKey !== undefined ? { apiKey: loaded.apiKey } : {}),
     signal: options.signal,
+    timeoutMs: options.timeoutMs,
   });
   if (!result.ok) {
     const message = result.error ?? 'API request failed';
@@ -154,6 +157,14 @@ export async function runApiCommand(options: ApiCommandOptions): Promise<number>
       message
     );
     return 1;
+  }
+  if (options.raw) {
+    if (result.data !== undefined) {
+      options.stdout.write(`${JSON.stringify(result.data)}\n`);
+    } else if (result.text !== undefined) {
+      options.stdout.write(`${result.text}\n`);
+    }
+    return 0;
   }
   const payload: Record<string, unknown> = {
     ok: true,

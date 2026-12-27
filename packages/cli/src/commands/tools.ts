@@ -23,6 +23,8 @@ export interface ToolsCommandOptions {
   includePublic: boolean;
   search?: string | undefined;
   readOnly: boolean;
+  raw?: boolean | undefined;
+  timeoutMs?: number | undefined;
   toolName?: string | undefined;
   input?: string | undefined;
   inputFile?: string | undefined;
@@ -181,6 +183,7 @@ export async function runToolsListCommand(options: ToolsCommandOptions): Promise
     mcpUrl: target.mcpUrl,
     apiKey: target.apiKey,
     signal: options.signal,
+    timeoutMs: options.timeoutMs,
   });
   if (!result.ok || result.tools === undefined) {
     const message = result.error ?? 'failed to list tools';
@@ -194,6 +197,10 @@ export async function runToolsListCommand(options: ToolsCommandOptions): Promise
     return 1;
   }
   const filtered = filterTools(result.tools, options.search, options.readOnly).map(summarizeTool);
+  if (options.raw) {
+    options.stdout.write(`${JSON.stringify(filtered)}\n`);
+    return 0;
+  }
   if (options.agent) {
     writeDoc(options.stdout, 'tools list', options.agent, {
       ok: true,
@@ -235,6 +242,7 @@ export async function runToolsSchemaCommand(options: ToolsCommandOptions): Promi
     mcpUrl: target.mcpUrl,
     apiKey: target.apiKey,
     signal: options.signal,
+    timeoutMs: options.timeoutMs,
   });
   if (!result.ok || result.tools === undefined) {
     const message = result.error ?? 'failed to load tool schemas';
@@ -260,6 +268,10 @@ export async function runToolsSchemaCommand(options: ToolsCommandOptions): Promi
       message
     );
     return 1;
+  }
+  if (options.raw) {
+    options.stdout.write(`${JSON.stringify(found)}\n`);
+    return 0;
   }
   const payload: Record<string, unknown> = {
     ok: true,
@@ -297,6 +309,7 @@ export async function runToolsCallCommand(options: ToolsCommandOptions): Promise
     name: toolName,
     args,
     signal: options.signal,
+    timeoutMs: options.timeoutMs,
   });
   if (!result.ok) {
     const message = result.error ?? `tool "${sanitizeForTerminal(toolName)}" failed`;
@@ -315,6 +328,14 @@ export async function runToolsCallCommand(options: ToolsCommandOptions): Promise
       message
     );
     return 1;
+  }
+  if (options.raw) {
+    if (result.data !== undefined) {
+      options.stdout.write(`${JSON.stringify(result.data)}\n`);
+    } else if (result.text !== undefined) {
+      options.stdout.write(`${result.text}\n`);
+    }
+    return 0;
   }
   const payload: Record<string, unknown> = {
     ok: true,

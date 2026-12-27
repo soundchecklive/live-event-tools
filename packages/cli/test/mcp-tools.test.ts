@@ -281,3 +281,52 @@ test('tools call returns exit 1 on isError, 401, 403, and 429 without leaking th
     removeTempDir(home);
   }
 });
+
+test('tools list, schema, and call support --raw unwrapped JSON and validate --timeout', async () => {
+  const home = makeTempDir();
+  try {
+    const fetchMock = (async (_url: string, init?: { body?: string }) => {
+      const rpc = JSON.parse(init?.body ?? '{}') as { method?: string };
+      if (rpc.method === 'tools/list') {
+        return makeResponse(200, JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: SAMPLE_TOOLS } }));
+      }
+      return makeResponse(
+        200,
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: { structuredContent: { ok: true, data: { items: ['a'] } } },
+        })
+      );
+    }) as unknown as typeof fetch;
+
+    const listOut = new CapturingWritable();
+    const listErr = new CapturingWritable();
+    assert.equal(await run(['tools', 'list', '--public', '--raw', '--timeout', '5000'], makeIo(home, listOut, listErr, fetchMock, {})), 0);
+    const listJson = JSON.parse(listOut.text()) as Array<{ name: string }>;
+    assert.equal(Array.isArray(listJson), true);
+    assert.equal(listJson[0]?.name, 'list_events');
+
+    const schemaOut = new CapturingWritable();
+    const schemaErr = new CapturingWritable();
+    assert.equal(await run(['tools', 'schema', 'create_event', '--public', '--raw'], makeIo(home, schemaOut, schemaErr, fetchMock, {})), 0);
+    const schemaJson = JSON.parse(schemaOut.text()) as { name: string; inputSchema: unknown };
+    assert.equal(schemaJson.name, 'create_event');
+    assert.ok(schemaJson.inputSchema);
+
+    const callOut = new CapturingWritable();
+    const callErr = new CapturingWritable();
+    assert.equal(await run(['call', 'list_events', '--public', '--raw'], makeIo(home, callOut, callErr, fetchMock, {})), 0);
+    const callJson = JSON.parse(callOut.text()) as { ok: boolean; data: { items: string[] } };
+    assert.deepEqual(callJson, { ok: true, data: { items: ['a'] } });
+
+    for (const bad of ['0', 'abc', '999999']) {
+      const badOut = new CapturingWritable();
+      const badErr = new CapturingWritable();
+      assert.equal(await run(['tools', 'list', '--public', '--timeout', bad], makeIo(home, badOut, badErr, fetchMock, {})), 2);
+      assert.ok(badErr.text().includes('--timeout'));
+    }
+  } finally {
+    removeTempDir(home);
+  }
+});

@@ -181,3 +181,30 @@ test('api --public omits authorization header and non-2xx exits 1 without leakin
     removeTempDir(home);
   }
 });
+
+test('api supports --raw unwrapped JSON and rejects invalid --timeout values', async () => {
+  const home = makeTempDir();
+  try {
+    const fetchMock = (async () => makeResponse(200, JSON.stringify({ data: { ok: true, id: 'e1' } }))) as unknown as typeof fetch;
+
+    const rawOut = new CapturingWritable();
+    const rawErr = new CapturingWritable();
+    assert.equal(
+      await run(['api', 'GET', '/api/v1/public/directory/cities', '--public', '--raw', '--timeout', '5000'], makeIo(home, rawOut, rawErr, fetchMock, {})),
+      0
+    );
+    assert.deepEqual(JSON.parse(rawOut.text()), { data: { ok: true, id: 'e1' } });
+
+    for (const bad of ['0', 'abc', '999999']) {
+      const badOut = new CapturingWritable();
+      const badErr = new CapturingWritable();
+      assert.equal(
+        await run(['api', 'GET', '/api/v1/public/directory/cities', '--public', '--timeout', bad], makeIo(home, badOut, badErr, fetchMock, {})),
+        2
+      );
+      assert.ok(badErr.text().includes('--timeout'));
+    }
+  } finally {
+    removeTempDir(home);
+  }
+});

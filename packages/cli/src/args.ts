@@ -9,6 +9,8 @@ export interface ParsedArgs {
   mcpUrl?: string;
   search?: string;
   readOnly: boolean;
+  raw: boolean;
+  timeout?: string;
   input?: string;
   inputFile?: string;
   data?: string;
@@ -28,6 +30,7 @@ export function parseArgs(args: string[]): ParsedArgs {
     yes: false,
     includePublic: false,
     readOnly: false,
+    raw: false,
     query: [],
     header: [],
     noOpen: false,
@@ -103,6 +106,13 @@ export function parseArgs(args: string[]): ParsedArgs {
       i += 1;
     } else if (arg === '--read-only') {
       result.readOnly = true;
+    } else if (arg === '--raw') {
+      result.raw = true;
+    } else if (arg === '--timeout') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--timeout needs a value in milliseconds');
+      result.timeout = value;
+      i += 1;
     } else if (arg === '--dry-run') {
       result.dryRun = true;
     } else if (arg === '--yes' || arg === '-y') {

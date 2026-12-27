@@ -1,9 +1,7 @@
 import { parseArgs } from './args.ts';
 import { CLIENTS } from './clients.ts';
-import { isClientId, runInit } from './commands/init.ts';
 import { runApiCommand } from './commands/api.ts';
 import { runAuthStatusCommand, runLogoutCommand } from './commands/auth.ts';
-import { runDoctorCommand } from './commands/doctor.ts';
 import { runDirectoryCitiesCommand, runDirectoryVenuesCommand } from './commands/directory.ts';
 import { runLoginCommand } from './commands/login.ts';
 import {
@@ -11,7 +9,6 @@ import {
   runToolsListCommand,
   runToolsSchemaCommand,
 } from './commands/tools.ts';
-import { runUndoCommand } from './commands/undo.ts';
 import type { AgentClaimFetch } from './agentClaims.ts';
 import type { ApiFetchLike } from './apiRequest.ts';
 import { bestEffortOpenInBrowser } from './browser.ts';
@@ -21,6 +18,7 @@ import { resolveApiUrl, API_URL_ENV_VAR, MCP_URL_ENV_VAR } from './urls.ts';
 import type { AgentFormat, ClientId } from './types.ts';
 
 const CLIENT_IDS_LIST = CLIENTS.map((client) => client.id).join('|');
+const VALID_CLIENT_IDS = new Set<string>(CLIENTS.map((client) => client.id));
 
 const HELP = `soundchecklive (alias: soundcheck) - set up coding agents, run Soundcheck MCP tools and API calls, browse the public directory
 
@@ -33,11 +31,11 @@ Usage:
   soundchecklive logout [--agent <json|markdown>]
   soundchecklive auth status [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
   soundchecklive auth logout [--agent <json|markdown>]
-  soundchecklive tools list [--public] [--search <query>] [--read-only] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
-  soundchecklive tools schema <tool-name> [--public] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
-  soundchecklive tools call <tool-name> [--input <json> | --input-file <path|->] [--public] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
-  soundchecklive call <tool-name> [--input <json> | --input-file <path|->] [--public] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
-  soundchecklive api <GET|POST|PUT|PATCH|DELETE> <path> [--query <k=v>]... [--header <Name: Value>]... [--data <json> | --data-file <path|->] [--public] [--api-url <url>] [--agent <json|markdown>]
+  soundchecklive tools list [--public] [--search <query>] [--read-only] [--raw] [--timeout <ms>] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
+  soundchecklive tools schema <tool-name> [--public] [--raw] [--timeout <ms>] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
+  soundchecklive tools call <tool-name> [--input <json> | --input-file <path|->] [--public] [--raw] [--timeout <ms>] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
+  soundchecklive call <tool-name> [--input <json> | --input-file <path|->] [--public] [--raw] [--timeout <ms>] [--api-url <url>] [--mcp-url <url>] [--agent <json|markdown>]
+  soundchecklive api <GET|POST|PUT|PATCH|DELETE> <path> [--query <k=v>]... [--header <Name: Value>]... [--data <json> | --data-file <path|->] [--public] [--raw] [--timeout <ms>] [--api-url <url>] [--agent <json|markdown>]
   soundchecklive directory cities [--api-url <url>] [--agent <json|markdown>]
   soundchecklive directory venues --city <key> [--api-url <url>] [--agent <json|markdown>]
 
@@ -49,6 +47,8 @@ HTTP using SOUNDCHECK_API_KEY (or ~/.config/soundcheck/credentials.json from "lo
 with --public.
 api sends authenticated REST requests against the Soundcheck API (paths must start with "/"), or
 anonymously with --public.
+--raw prints unwrapped JSON payloads directly for piping to jq or scripts.
+--timeout <ms> overrides the request timeout (1000..120000 ms).
 directory cities / venues call the public directory API; no key is needed or ever sent.
 login starts a browser-approval key claim, shows the code to approve it with, and waits for it;
 the approved key is saved locally (never printed) to ~/.config/soundcheck/credentials.json, or to
@@ -63,10 +63,24 @@ function parseAgent(value: string | undefined): AgentFormat | undefined {
   throw new Error(`--agent must be "json" or "markdown" (got "${value}")`);
 }
 
+function parseTimeoutMs(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value)) {
+    throw new Error(`--timeout must be an integer between 1000 and 120000 (got "${value}")`);
+  }
+  const ms = Number(value);
+  if (!Number.isSafeInteger(ms) || ms < 1000 || ms > 120_000) {
+    throw new Error(`--timeout must be between 1000 and 120000 ms (got "${value}")`);
+  }
+  return ms;
+}
+
 function parseClientIds(values: string[]): ClientId[] {
   return values.map((value) => {
-    if (!isClientId(value)) throw new Error(`unknown client "${value}" (expected one of: ${CLIENT_IDS_LIST})`);
-    return value;
+    if (!VALID_CLIENT_IDS.has(value)) {
+      throw new Error(`unknown client "${value}" (expected one of: ${CLIENT_IDS_LIST})`);
+    }
+    return value as ClientId;
   });
 }
 
@@ -90,11 +104,13 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
       return 0;
     }
     if (command === 'undo') {
+      const { runUndoCommand } = await import('./commands/undo.ts');
       return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parseArgs(rest).agent), stdout: io.stdout });
     }
     if (command === 'init') {
       if (rest[0] === 'undo') {
         const parsed = parseArgs(rest.slice(1));
+        const { runUndoCommand } = await import('./commands/undo.ts');
         return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout });
       }
       const parsed = parseArgs(rest);
@@ -102,6 +118,7 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
         io.stdout.write(HELP);
         return 0;
       }
+      const { runInit } = await import('./commands/init.ts');
       return runInit({
         clientIds: parseClientIds(parsed.client),
         dryRun: parsed.dryRun,
@@ -117,6 +134,7 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'doctor') {
       const parsed = parseArgs(rest);
+      const { runDoctorCommand } = await import('./commands/doctor.ts');
       return await runDoctorCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout, fetchImpl: io.fetchImpl });
     }
     if (command === 'login') {
@@ -172,12 +190,22 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     if (command === 'tools') {
       const [subcommand, ...toolsRest] = rest;
       const parsed = parseArgs(toolsRest);
+      let timeoutMs: number | undefined;
+      try {
+        timeoutMs = parseTimeoutMs(parsed.timeout);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        io.stderr.write(renderError(message, toolsRest));
+        return 2;
+      }
       const toolsOptions = {
         homeDir: io.homeDir,
         env: io.env,
         includePublic: parsed.includePublic,
         search: parsed.search,
         readOnly: parsed.readOnly,
+        raw: parsed.raw,
+        timeoutMs,
         toolName: parsed.positionals[0],
         input: parsed.input,
         inputFile: parsed.inputFile,
@@ -197,12 +225,22 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'call') {
       const parsed = parseArgs(rest);
+      let timeoutMs: number | undefined;
+      try {
+        timeoutMs = parseTimeoutMs(parsed.timeout);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        io.stderr.write(renderError(message, rest));
+        return 2;
+      }
       return await runToolsCallCommand({
         homeDir: io.homeDir,
         env: io.env,
         includePublic: parsed.includePublic,
         search: parsed.search,
         readOnly: parsed.readOnly,
+        raw: parsed.raw,
+        timeoutMs,
         toolName: parsed.positionals[0],
         input: parsed.input,
         inputFile: parsed.inputFile,
@@ -217,10 +255,20 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'api') {
       const parsed = parseArgs(rest);
+      let timeoutMs: number | undefined;
+      try {
+        timeoutMs = parseTimeoutMs(parsed.timeout);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        io.stderr.write(renderError(message, rest));
+        return 2;
+      }
       return await runApiCommand({
         homeDir: io.homeDir,
         env: io.env,
         includePublic: parsed.includePublic,
+        raw: parsed.raw,
+        timeoutMs,
         method: parsed.positionals[0],
         path: parsed.positionals[1],
         query: parsed.query,

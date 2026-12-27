@@ -116,6 +116,13 @@ npx @soundchecklive/cli call list_events --input '{"limit":10}' --agent json
   JSON schemas are returned by `tools schema <tool-name>`).
 - `--input <json>` / `--input-file <path|->` pass tool arguments (capped at 1 MiB); defaults to
   `{}`.
+- `--raw` prints the unwrapped JSON payload directly (no `{ command, ok, ... }` envelope) so
+  scripts and agents can pipe straight into `jq`:
+  ```
+  npx @soundchecklive/cli tools list --public --raw | jq -r '.[].name'
+  npx @soundchecklive/cli call search_event_guides --public --input '{"query":"UEF"}' --raw | jq '.data.results[0].url'
+  ```
+- `--timeout <ms>` overrides the request timeout (integer between `1000` and `120000` ms).
 - `--mcp-url <url>` (or `SOUNDCHECK_MCP_URL`) overrides the MCP endpoint directly; `--api-url`
   (or `SOUNDCHECK_API_URL` or the URL saved by `login`) derives `<base>/mcp` or
   `<base>/public/mcp` when set to a non-default host.
@@ -128,13 +135,15 @@ Send authenticated REST requests against the Soundcheck API (using the same cred
 ```
 npx @soundchecklive/cli api GET /api/v1/events --query limit=10 --agent json
 npx @soundchecklive/cli api POST /api/v1/events --data '{"name":"Main Stage"}' --agent json
-npx @soundchecklive/cli api GET /api/v1/public/directory/cities --public --agent json
+npx @soundchecklive/cli api GET /api/v1/public/directory/cities --public --raw | jq -r '.data.cities[].city_key'
 ```
 
 - Paths must be relative and start with `/` (external URLs, `//`, and `..` segments are rejected).
 - `--query <k=v>` and `--header <Name: Value>` are repeatable. Forbidden headers (`Authorization`,
   `Host`, `Cookie`, `Proxy-Authorization`) are rejected.
 - `--data <json>` / `--data-file <path|->` pass the request body (not allowed on `GET`).
+- `--raw` prints the unwrapped response body directly for piping; `--timeout <ms>` overrides the
+  request timeout (`1000..120000` ms).
 
 ## `auth status` / `logout`
 
