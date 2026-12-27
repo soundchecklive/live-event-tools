@@ -20,7 +20,11 @@ export {
   AGENT_CLAIM_POLL_PATH,
 } from './generated/apiClient.generated.ts';
 export const API_URL_ENV_VAR = 'SOUNDCHECK_API_URL';
+export const MCP_URL_ENV_VAR = 'SOUNDCHECK_MCP_URL';
 export const DIRECTORY_REQUEST_TIMEOUT_MS = 10_000;
+export const MCP_REQUEST_TIMEOUT_MS = 30_000;
+export const API_REQUEST_TIMEOUT_MS = 30_000;
+export const MAX_CLI_INPUT_BYTES = 1_048_576;
 
 export const AGENT_CLAIM_CLIENT_NAME = 'soundchecklive-cli';
 export const AGENT_CLAIM_REQUEST_TIMEOUT_MS = 10_000;

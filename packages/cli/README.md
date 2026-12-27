@@ -63,7 +63,9 @@ Installed as `soundchecklive`, with `soundcheck` as a shorter alias for the same
 With `--public`, each client with MCP support also gets a `soundcheck-public` entry pointing at
 `https://mcp.soundchecklive.io/public/mcp` (no auth).
 
-The bundled skill is a minimal pointer, not the full `soundcheck-live` skill: it says how to make a keyless first call and links to the full skill and reference docs. A routing note is the same pointer content, placed where that client's own
+The bundled skill is a minimal pointer, not the full `soundcheck-live` skill (that is a parallel
+change, AX-8274): it says how to make a keyless first call and links to the full skill and
+reference docs. A routing note is the same pointer content, placed where that client's own
 context file conventions put it, for clients with no skills system (or where this tool hasn't
 verified one exists).
 
@@ -72,6 +74,11 @@ use it (e.g. Claude Code's `/mcp` flow). **`init` never writes a key into any co
 never reads, prints, requests, or stores one. If something you're using needs an API key
 directly, run `soundchecklive login`, use your existing `SOUNDCHECK_API_KEY`, or create one in
 the app under **Settings → Security → API keys**.
+
+<!-- TODO(AX-8238/#8246 hold): once the Free-tier docs/pricing page at soundchecklive.io/auth.md
+     is live on prod, point users there directly (README and/or CLI plan output) instead of the
+     Settings → Security → API keys instruction above. Do not add that link before the hold
+     clears; see soundchecklive/soundcheck-landing-page#107. -->
 
 ### Conflicts and safety
 
@@ -89,6 +96,57 @@ When several selected clients share one artifact path (`.agents/skills/`, or a s
 
 If recording a change for undo fails after it was written, the change is rolled back immediately
 rather than left in place untracked, and the command exits non-zero.
+
+## `tools` / `call`
+
+Agents and scripts can discover and invoke every Soundcheck MCP tool directly from the CLI over
+Streamable HTTP (using `SOUNDCHECK_API_KEY`, or `~/.config/soundcheck/credentials.json` saved by
+`soundchecklive login`):
+
+```
+npx @soundchecklive/cli tools list --read-only --search events --agent json
+npx @soundchecklive/cli tools schema search_businesses --public --agent json
+npx @soundchecklive/cli tools call search_event_guides --public --input '{"query":"UEF"}' --agent json
+npx @soundchecklive/cli call list_events --input '{"limit":10}' --agent json
+```
+
+- `--public` targets the anonymous public MCP server (`https://mcp.soundchecklive.io/public/mcp`)
+  and never sends an `Authorization` header.
+- `--search <query>` and `--read-only` filter `tools list` results and keep output compact (full
+  JSON schemas are returned by `tools schema <tool-name>`).
+- `--input <json>` / `--input-file <path|->` pass tool arguments (capped at 1 MiB); defaults to
+  `{}`.
+- `--mcp-url <url>` (or `SOUNDCHECK_MCP_URL`) overrides the MCP endpoint directly; `--api-url`
+  (or `SOUNDCHECK_API_URL` or the URL saved by `login`) derives `<base>/mcp` or
+  `<base>/public/mcp` when set to a non-default host.
+
+## `api`
+
+Send authenticated REST requests against the Soundcheck API (using the same credential chain as
+`tools`):
+
+```
+npx @soundchecklive/cli api GET /api/v1/events --query limit=10 --agent json
+npx @soundchecklive/cli api POST /api/v1/events --data '{"name":"Main Stage"}' --agent json
+npx @soundchecklive/cli api GET /api/v1/public/directory/cities --public --agent json
+```
+
+- Paths must be relative and start with `/` (external URLs, `//`, and `..` segments are rejected).
+- `--query <k=v>` and `--header <Name: Value>` are repeatable. Forbidden headers (`Authorization`,
+  `Host`, `Cookie`, `Proxy-Authorization`) are rejected.
+- `--data <json>` / `--data-file <path|->` pass the request body (not allowed on `GET`).
+
+## `auth status` / `logout`
+
+```
+npx @soundchecklive/cli auth status --agent json
+npx @soundchecklive/cli logout
+```
+
+`auth status` reports whether a key is configured (`env`, `file`, or `none`) plus the resolved
+API/MCP URLs — **it never prints the key**. `logout` removes `SOUNDCHECK_API_KEY` and
+`SOUNDCHECK_API_URL` from `~/.config/soundcheck/credentials.json`, preserving any other keys (and
+deleting the file when empty).
 
 ## `directory`
 
@@ -175,15 +233,17 @@ hostile response from the backend.
 
 ## Development
 
-Run from this repository: `.nvmrc` (`24.23.0`) is used for local development, and the published
-package targets Node `>=20.0.0` (see `engines` in `package.json`). CI verifies both Node 20 and
-Node 24.
+Run from a checkout: `.nvmrc` (24.24.0) matches the rest of this monorepo for day-to-day
+development, but the published package targets Node `>=20.0.0` (see `engines` in
+`package.json`) — a separate, lower bar for the people who `npx` it. `cli-ci.yml` checks both: the
+full suite under 24.24.0, and a Node 20 job that builds, packs the real tarball, installs it with
+scripts ignored (like a real consumer), and runs the installed `soundchecklive`/`soundcheck` bins.
 
 This package is self-contained — its own `package.json`, dependencies and tests, not part of the
 mobile app's build.
 
 ```
-npm install
+node ../scripts/package-install.mjs .
 npm run type-check
 npm run lint
 npm run build

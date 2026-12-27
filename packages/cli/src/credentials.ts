@@ -220,3 +220,87 @@ export function saveCredentialsEnvFile(filePath: string, input: SaveCredentialsI
   });
   atomicWriteFileSync(filePath, merged, 0o600);
 }
+
+export interface LoadedCredentials {
+  apiKey?: string | undefined;
+  apiUrl?: string | undefined;
+  source: 'env' | 'file' | 'none';
+  credentialsPath: string;
+}
+
+export interface LoadCredentialsInput {
+  homeDir: string;
+  env?: NodeJS.ProcessEnv | undefined;
+}
+
+function readOptionalTrimmedString(record: CredentialsRecord, key: string): string | undefined {
+  const value = record[key];
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export function loadCredentials(input: LoadCredentialsInput): LoadedCredentials {
+  const credentialsPath = defaultCredentialsPath(input.homeDir);
+  let fileApiKey: string | undefined;
+  let fileApiUrl: string | undefined;
+  if (existsSync(credentialsPath) || isSymlink(credentialsPath)) {
+    const symlink = findSymlinkAnywhereInPath(credentialsPath);
+    if (symlink !== null) {
+      throw new UnsafeCredentialsPathError(`refusing to read credentials through a symlink: ${symlink}`);
+    }
+    const existing = readExistingCredentialsJson(credentialsPath);
+    fileApiKey = readOptionalTrimmedString(existing, API_KEY_ENV_VAR);
+    fileApiUrl = readOptionalTrimmedString(existing, API_URL_ENV_VAR);
+  }
+  const envKeyRaw = input.env?.[API_KEY_ENV_VAR];
+  const envKey = typeof envKeyRaw === 'string' && envKeyRaw.trim().length > 0 ? envKeyRaw.trim() : undefined;
+  if (envKey !== undefined) {
+    return {
+      apiKey: envKey,
+      ...(fileApiUrl !== undefined ? { apiUrl: fileApiUrl } : {}),
+      source: 'env',
+      credentialsPath,
+    };
+  }
+  if (fileApiKey !== undefined) {
+    return {
+      apiKey: fileApiKey,
+      ...(fileApiUrl !== undefined ? { apiUrl: fileApiUrl } : {}),
+      source: 'file',
+      credentialsPath,
+    };
+  }
+  return {
+    ...(fileApiUrl !== undefined ? { apiUrl: fileApiUrl } : {}),
+    source: 'none',
+    credentialsPath,
+  };
+}
+
+export interface ClearCredentialsResult {
+  removed: boolean;
+  path: string;
+}
+
+export function clearStoredCredentials(filePath: string): ClearCredentialsResult {
+  assertSafeCredentialsTarget(filePath);
+  if (!existsSync(filePath)) {
+    return { removed: false, path: filePath };
+  }
+  const existing = readExistingCredentialsJson(filePath);
+  const hasApiKey = Object.prototype.hasOwnProperty.call(existing, API_KEY_ENV_VAR);
+  const hasApiUrl = Object.prototype.hasOwnProperty.call(existing, API_URL_ENV_VAR);
+  if (!hasApiKey && !hasApiUrl) {
+    return { removed: false, path: filePath };
+  }
+  const remaining: CredentialsRecord = { ...existing };
+  delete remaining[API_KEY_ENV_VAR];
+  delete remaining[API_URL_ENV_VAR];
+  if (Object.keys(remaining).length === 0) {
+    rmSync(filePath, { force: true });
+  } else {
+    atomicWriteFileSync(filePath, `${JSON.stringify(remaining, null, 2)}\n`, 0o600);
+  }
+  return { removed: true, path: filePath };
+}

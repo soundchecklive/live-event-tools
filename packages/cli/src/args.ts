@@ -6,6 +6,15 @@ export interface ParsedArgs {
   includePublic: boolean;
   city?: string;
   apiUrl?: string;
+  mcpUrl?: string;
+  search?: string;
+  readOnly: boolean;
+  input?: string;
+  inputFile?: string;
+  data?: string;
+  dataFile?: string;
+  query: string[];
+  header: string[];
   envFile?: string;
   noOpen: boolean;
   help: boolean;
@@ -18,6 +27,9 @@ export function parseArgs(args: string[]): ParsedArgs {
     dryRun: false,
     yes: false,
     includePublic: false,
+    readOnly: false,
+    query: [],
+    header: [],
     noOpen: false,
     help: false,
     positionals: [],
@@ -44,11 +56,53 @@ export function parseArgs(args: string[]): ParsedArgs {
       if (value === undefined) throw new Error('--api-url needs a value');
       result.apiUrl = value;
       i += 1;
+    } else if (arg === '--mcp-url') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--mcp-url needs a value');
+      result.mcpUrl = value;
+      i += 1;
+    } else if (arg === '--search') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--search needs a value');
+      result.search = value;
+      i += 1;
+    } else if (arg === '--input') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--input needs a value');
+      result.input = value;
+      i += 1;
+    } else if (arg === '--input-file') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--input-file needs a value');
+      result.inputFile = value;
+      i += 1;
+    } else if (arg === '--data') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--data needs a value');
+      result.data = value;
+      i += 1;
+    } else if (arg === '--data-file') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--data-file needs a value');
+      result.dataFile = value;
+      i += 1;
+    } else if (arg === '--query') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--query needs a value');
+      result.query.push(value);
+      i += 1;
+    } else if (arg === '--header') {
+      const value = args[i + 1];
+      if (value === undefined) throw new Error('--header needs a value');
+      result.header.push(value);
+      i += 1;
     } else if (arg === '--env-file') {
       const value = args[i + 1];
       if (value === undefined) throw new Error('--env-file needs a value');
       result.envFile = value;
       i += 1;
+    } else if (arg === '--read-only') {
+      result.readOnly = true;
     } else if (arg === '--dry-run') {
       result.dryRun = true;
     } else if (arg === '--yes' || arg === '-y') {
