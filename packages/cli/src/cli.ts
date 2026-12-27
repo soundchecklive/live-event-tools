@@ -104,12 +104,29 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
       return 0;
     }
     if (command === 'undo') {
+      const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for undo', rest));
+        return 2;
+      }
       const { runUndoCommand } = await import('./commands/undo.ts');
-      return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parseArgs(rest).agent), stdout: io.stdout });
+      return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout });
     }
     if (command === 'init') {
       if (rest[0] === 'undo') {
         const parsed = parseArgs(rest.slice(1));
+        if (parsed.help) {
+          io.stdout.write(HELP);
+          return 0;
+        }
+        if (parsed.dryRun) {
+          io.stderr.write(renderError('--dry-run is not supported for init undo', rest.slice(1)));
+          return 2;
+        }
         const { runUndoCommand } = await import('./commands/undo.ts');
         return runUndoCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout });
       }
@@ -134,11 +151,27 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'doctor') {
       const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for doctor', rest));
+        return 2;
+      }
       const { runDoctorCommand } = await import('./commands/doctor.ts');
       return await runDoctorCommand({ cwd: io.cwd, agent: parseAgent(parsed.agent), stdout: io.stdout, fetchImpl: io.fetchImpl });
     }
     if (command === 'login') {
       const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for login', rest));
+        return 2;
+      }
       const apiUrl = resolveApiUrl({ flag: parsed.apiUrl, env: io.env?.[API_URL_ENV_VAR] });
       return await runLoginCommand({
         agent: parseAgent(parsed.agent),
@@ -156,6 +189,14 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'logout') {
       const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for logout', rest));
+        return 2;
+      }
       return runLogoutCommand({
         homeDir: io.homeDir,
         env: io.env,
@@ -166,6 +207,14 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     if (command === 'auth') {
       const [subcommand, ...authRest] = rest;
       const parsed = parseArgs(authRest);
+      if (parsed.help || subcommand === '--help' || subcommand === '-h') {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for auth', authRest));
+        return 2;
+      }
       if (subcommand === 'status') {
         return runAuthStatusCommand({
           homeDir: io.homeDir,
@@ -190,6 +239,10 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     if (command === 'tools') {
       const [subcommand, ...toolsRest] = rest;
       const parsed = parseArgs(toolsRest);
+      if (parsed.help || subcommand === '--help' || subcommand === '-h') {
+        io.stdout.write(HELP);
+        return 0;
+      }
       let timeoutMs: number | undefined;
       try {
         timeoutMs = parseTimeoutMs(parsed.timeout);
@@ -205,6 +258,7 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
         search: parsed.search,
         readOnly: parsed.readOnly,
         raw: parsed.raw,
+        dryRun: parsed.dryRun,
         timeoutMs,
         toolName: parsed.positionals[0],
         input: parsed.input,
@@ -217,14 +271,30 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
         fetchImpl: io.fetchImpl as McpFetchLike,
         signal: io.signal,
       };
-      if (subcommand === 'list') return await runToolsListCommand(toolsOptions);
-      if (subcommand === 'schema') return await runToolsSchemaCommand(toolsOptions);
+      if (subcommand === 'list') {
+        if (parsed.dryRun) {
+          io.stderr.write(renderError('--dry-run is only supported for write-capable commands (call, tools call, api)', toolsRest));
+          return 2;
+        }
+        return await runToolsListCommand(toolsOptions);
+      }
+      if (subcommand === 'schema') {
+        if (parsed.dryRun) {
+          io.stderr.write(renderError('--dry-run is only supported for write-capable commands (call, tools call, api)', toolsRest));
+          return 2;
+        }
+        return await runToolsSchemaCommand(toolsOptions);
+      }
       if (subcommand === 'call') return await runToolsCallCommand(toolsOptions);
       io.stderr.write(renderError(`unknown tools subcommand: ${subcommand ?? ''}`, toolsRest));
       return 2;
     }
     if (command === 'call') {
       const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
       let timeoutMs: number | undefined;
       try {
         timeoutMs = parseTimeoutMs(parsed.timeout);
@@ -240,6 +310,7 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
         search: parsed.search,
         readOnly: parsed.readOnly,
         raw: parsed.raw,
+        dryRun: parsed.dryRun,
         timeoutMs,
         toolName: parsed.positionals[0],
         input: parsed.input,
@@ -255,6 +326,10 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     }
     if (command === 'api') {
       const parsed = parseArgs(rest);
+      if (parsed.help) {
+        io.stdout.write(HELP);
+        return 0;
+      }
       let timeoutMs: number | undefined;
       try {
         timeoutMs = parseTimeoutMs(parsed.timeout);
@@ -268,6 +343,7 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
         env: io.env,
         includePublic: parsed.includePublic,
         raw: parsed.raw,
+        dryRun: parsed.dryRun,
         timeoutMs,
         method: parsed.positionals[0],
         path: parsed.positionals[1],
@@ -286,6 +362,14 @@ export async function run(argv: string[], io: CliIO): Promise<number> {
     if (command === 'directory') {
       const [subcommand, ...directoryRest] = rest;
       const parsed = parseArgs(directoryRest);
+      if (parsed.help || subcommand === '--help' || subcommand === '-h') {
+        io.stdout.write(HELP);
+        return 0;
+      }
+      if (parsed.dryRun) {
+        io.stderr.write(renderError('--dry-run is not supported for directory', directoryRest));
+        return 2;
+      }
       const apiUrl = resolveApiUrl({ flag: parsed.apiUrl, env: io.env?.[API_URL_ENV_VAR] });
       const directoryOptions = {
         city: parsed.city,

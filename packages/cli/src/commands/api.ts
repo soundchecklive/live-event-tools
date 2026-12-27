@@ -18,6 +18,7 @@ export interface ApiCommandOptions {
   env?: NodeJS.ProcessEnv | undefined;
   includePublic: boolean;
   raw?: boolean | undefined;
+  dryRun?: boolean | undefined;
   timeoutMs?: number | undefined;
   method?: string | undefined;
   path?: string | undefined;
@@ -123,6 +124,28 @@ export async function runApiCommand(options: ApiCommandOptions): Promise<number>
     env: options.env?.[API_URL_ENV_VAR],
     saved: loaded.apiUrl,
   });
+  if (options.dryRun) {
+    const fullUrl = new URL(`${apiUrl.replace(/\/+$/, '')}${normalizedPath}`);
+    for (const [key, value] of query) {
+      fullUrl.searchParams.append(key, value);
+    }
+    const plan: Record<string, unknown> = {
+      ok: true,
+      dryRun: true,
+      method,
+      path: normalizedPath,
+      url: fullUrl.toString(),
+      headers,
+      hasAuthHeader: !options.includePublic && loaded.apiKey !== undefined,
+      ...(body !== undefined ? { body } : {}),
+    };
+    if (options.raw) {
+      options.stdout.write(`${JSON.stringify(plan)}\n`);
+    } else {
+      writeDoc(options.stdout, options.agent, plan, JSON.stringify(plan, null, 2));
+    }
+    return 0;
+  }
   if (!options.includePublic && loaded.apiKey === undefined) {
     const message = 'not authenticated: run "soundcheck login" or set SOUNDCHECK_API_KEY (or pass --public for public routes)';
     writeDoc(options.stdout, options.agent, { ok: false, error: message }, message);

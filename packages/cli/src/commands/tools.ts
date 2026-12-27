@@ -24,6 +24,7 @@ export interface ToolsCommandOptions {
   search?: string | undefined;
   readOnly: boolean;
   raw?: boolean | undefined;
+  dryRun?: boolean | undefined;
   timeoutMs?: number | undefined;
   toolName?: string | undefined;
   input?: string | undefined;
@@ -296,6 +297,32 @@ export async function runToolsCallCommand(options: ToolsCommandOptions): Promise
     const message = error instanceof Error ? error.message : String(error);
     writeDoc(options.stdout, 'tools call', options.agent, { ok: false, error: message }, message);
     return 2;
+  }
+  if (options.dryRun) {
+    const loaded = loadCredentials({ homeDir: options.homeDir, env: options.env });
+    const mcpUrl = resolveMcpUrl({
+      flag: options.mcpUrlFlag,
+      env: options.env?.[MCP_URL_ENV_VAR],
+      apiUrlFlag: options.apiUrlFlag,
+      apiUrlEnv: options.env?.[API_URL_ENV_VAR],
+      savedApiUrl: loaded.apiUrl,
+      isPublic: options.includePublic,
+    });
+    const plan: Record<string, unknown> = {
+      ok: true,
+      dryRun: true,
+      tier: options.includePublic ? 'public' : 'member',
+      mcpUrl,
+      tool: toolName,
+      arguments: args,
+      hasAuthHeader: !options.includePublic && loaded.apiKey !== undefined,
+    };
+    if (options.raw) {
+      options.stdout.write(`${JSON.stringify(plan)}\n`);
+    } else {
+      writeDoc(options.stdout, 'tools call', options.agent, plan, JSON.stringify(plan, null, 2));
+    }
+    return 0;
   }
   const target = resolveAuthAndUrl(options);
   if (!target.ok) {

@@ -1,5 +1,15 @@
 import { API_REQUEST_TIMEOUT_MS } from './constants.ts';
 import { sanitizeForTerminal } from './directory.ts';
+import {
+  AGENT_CLAIM_POLL_PATH,
+  AGENT_CLAIM_START_PATH,
+  buildAgentClaimsCreateRequest,
+  buildAgentClaimsTokenCreateRequest,
+  buildDirectoryCitiesListRequest,
+  buildDirectoryCityDetailRequest,
+  DIRECTORY_CITIES_PATH,
+  type StartAgentClaimRequestBody,
+} from './generated/apiClient.generated.ts';
 import { normalizeApiPath } from './urls.ts';
 
 export const ALLOWED_API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
@@ -141,18 +151,71 @@ function extractErrorMessage(data: unknown, text: string, apiKey: string | undef
   return '';
 }
 
+function resolveGeneratedRequest(
+  method: ApiMethod,
+  normalizedPath: string,
+  body: string | undefined
+): { method: ApiMethod; path: string; body?: string | undefined } | null {
+  const queryIndex = normalizedPath.indexOf('?');
+  const pathOnly = queryIndex === -1 ? normalizedPath : normalizedPath.slice(0, queryIndex);
+  const querySuffix = queryIndex === -1 ? '' : normalizedPath.slice(queryIndex);
+  if (method === 'GET' && pathOnly === DIRECTORY_CITIES_PATH) {
+    const req = buildDirectoryCitiesListRequest();
+    return { method: req.method, path: `${req.path}${querySuffix}` };
+  }
+  const cityPrefix = `${DIRECTORY_CITIES_PATH}/`;
+  if (method === 'GET' && pathOnly.startsWith(cityPrefix)) {
+    const rest = pathOnly.slice(cityPrefix.length);
+    if (rest.length > 0 && !rest.includes('/')) {
+      const cityKey = decodeURIComponent(rest);
+      const req = buildDirectoryCityDetailRequest(cityKey);
+      return { method: req.method, path: `${req.path}${querySuffix}` };
+    }
+  }
+  if (method === 'POST' && pathOnly === AGENT_CLAIM_START_PATH && body !== undefined) {
+    try {
+      const parsed = JSON.parse(body) as unknown;
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        const req = buildAgentClaimsCreateRequest(parsed as StartAgentClaimRequestBody);
+        return { method: req.method, path: `${req.path}${querySuffix}`, body: req.body };
+      }
+    } catch {
+      return null;
+    }
+  }
+  if (method === 'POST' && pathOnly === AGENT_CLAIM_POLL_PATH && body !== undefined) {
+    try {
+      const parsed = JSON.parse(body) as unknown;
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        const record = parsed as Record<string, unknown>;
+        if (typeof record.claim_token === 'string') {
+          const req = buildAgentClaimsTokenCreateRequest({ claim_token: record.claim_token });
+          return { method: req.method, path: `${req.path}${querySuffix}`, body: req.body };
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export async function sendApiRequest(options: ApiRequestOptions): Promise<ApiRequestResult> {
   const method = parseApiMethod(options.method);
   const normalizedPath = normalizeApiPath(options.path);
   if (method === 'GET' && options.body !== undefined) {
     throw new Error('GET requests cannot include a body');
   }
-  const targetUrl = buildTargetUrl(options.apiUrl, normalizedPath, options.query ?? []);
+  const generated = resolveGeneratedRequest(method, normalizedPath, options.body);
+  const effectiveMethod = generated?.method ?? method;
+  const effectivePath = generated?.path ?? normalizedPath;
+  const effectiveBody = generated?.body ?? options.body;
+  const targetUrl = buildTargetUrl(options.apiUrl, effectivePath, options.query ?? []);
   const headers: Record<string, string> = {
     accept: 'application/json',
     ...(options.headers ?? {}),
   };
-  if (options.body !== undefined) {
+  if (effectiveBody !== undefined) {
     const hasContentType = Object.keys(headers).some((key) => key.toLowerCase() === 'content-type');
     if (!hasContentType) {
       headers['content-type'] = 'application/json';
@@ -164,9 +227,9 @@ export async function sendApiRequest(options: ApiRequestOptions): Promise<ApiReq
   let response: ApiFetchResponseLike;
   try {
     response = await options.fetchImpl(targetUrl, {
-      method,
+      method: effectiveMethod,
       headers,
-      ...(options.body !== undefined ? { body: options.body } : {}),
+      ...(effectiveBody !== undefined ? { body: effectiveBody } : {}),
       signal: combineSignals(options.timeoutMs ?? API_REQUEST_TIMEOUT_MS, options.signal),
     });
   } catch {

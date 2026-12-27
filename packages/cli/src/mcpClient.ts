@@ -235,6 +235,7 @@ async function postMcpRpc(input: {
   fetchImpl: McpFetchLike;
   mcpUrl: string;
   apiKey?: string | undefined;
+  extraHeaders?: Record<string, string> | undefined;
   body: Record<string, unknown>;
   expectedId: number;
   signal?: AbortSignal | undefined;
@@ -246,6 +247,7 @@ async function postMcpRpc(input: {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
+    ...(input.extraHeaders ?? {}),
   };
   if (input.apiKey !== undefined && input.apiKey.length > 0) {
     headers.authorization = `Bearer ${input.apiKey}`;
@@ -298,6 +300,7 @@ export async function listMcpTools(options: McpListToolsOptions): Promise<McpLis
     fetchImpl: options.fetchImpl,
     mcpUrl: options.mcpUrl,
     apiKey: options.apiKey,
+    extraHeaders: { 'x-mcp-toolsets': 'all' },
     body: { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} },
     expectedId: 1,
     signal: options.signal,

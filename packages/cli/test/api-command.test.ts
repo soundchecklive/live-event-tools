@@ -208,3 +208,37 @@ test('api supports --raw unwrapped JSON and rejects invalid --timeout values', a
     removeTempDir(home);
   }
 });
+
+test('api honors --help and --dry-run on DELETE without calling fetchImpl', async () => {
+  const home = makeTempDir();
+  const secret = 'ak_api_dry_run_fixture';
+  const fetchMock = (async () => {
+    throw new Error('fetchImpl must not be called for --help or --dry-run');
+  }) as unknown as typeof fetch;
+  try {
+    saveCredentialsJson(defaultCredentialsPath(home), {
+      apiKey: secret,
+      apiUrl: 'https://api.soundchecklive.io',
+    });
+    const helpOut = new CapturingWritable();
+    const helpErr = new CapturingWritable();
+    assert.equal(await run(['api', 'DELETE', '/api/v1/events/e1', '--help'], makeIo(home, helpOut, helpErr, fetchMock, {})), 0);
+    assert.ok(helpOut.text().includes('Usage:'));
+
+    const dryOut = new CapturingWritable();
+    const dryErr = new CapturingWritable();
+    assert.equal(
+      await run(['api', 'DELETE', '/api/v1/events/e1', '--query', 'force=true', '--dry-run', '--agent', 'json'], makeIo(home, dryOut, dryErr, fetchMock, {})),
+      0
+    );
+    assert.ok(!dryOut.text().includes(secret));
+    const parsed = JSON.parse(dryOut.text()) as { ok: boolean; dryRun: boolean; method: string; url: string; hasAuthHeader: boolean };
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.dryRun, true);
+    assert.equal(parsed.method, 'DELETE');
+    assert.equal(parsed.url, 'https://api.soundchecklive.io/api/v1/events/e1?force=true');
+    assert.equal(parsed.hasAuthHeader, true);
+  } finally {
+    removeTempDir(home);
+  }
+});

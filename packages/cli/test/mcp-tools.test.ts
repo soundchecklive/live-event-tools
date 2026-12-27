@@ -104,6 +104,7 @@ test('tools list sends bearer token for member calls and returns compact summari
     assert.equal(requests.length, 1);
     assert.equal(requests[0]?.url, 'https://mcp.soundchecklive.io/mcp');
     assert.equal(requests[0]?.headers.authorization, `Bearer ${secret}`);
+    assert.equal(requests[0]?.headers['x-mcp-toolsets'], 'all');
     assert.ok(!stdout.text().includes(secret));
 
     const parsed = JSON.parse(stdout.text()) as { count: number; tools: Array<Record<string, unknown>> };
@@ -326,6 +327,48 @@ test('tools list, schema, and call support --raw unwrapped JSON and validate --t
       assert.equal(await run(['tools', 'list', '--public', '--timeout', bad], makeIo(home, badOut, badErr, fetchMock, {})), 2);
       assert.ok(badErr.text().includes('--timeout'));
     }
+  } finally {
+    removeTempDir(home);
+  }
+});
+
+test('tools call and call shorthand honor --help and --dry-run without calling fetchImpl', async () => {
+  const home = makeTempDir();
+  const secret = 'ak_dry_run_fixture';
+  const fetchMock = (async () => {
+    throw new Error('fetchImpl must not be called for --help or --dry-run');
+  }) as unknown as typeof fetch;
+  try {
+    saveCredentialsJson(defaultCredentialsPath(home), {
+      apiKey: secret,
+      apiUrl: 'https://api.soundchecklive.io',
+    });
+    for (const args of [
+      ['call', 'delete_event', '--help'],
+      ['tools', 'call', 'delete_event', '--help'],
+    ]) {
+      const out = new CapturingWritable();
+      const err = new CapturingWritable();
+      assert.equal(await run(args, makeIo(home, out, err, fetchMock, {})), 0);
+      assert.ok(out.text().includes('Usage:'));
+    }
+    for (const args of [
+      ['call', 'delete_event', '--input', '{"id":"e1"}', '--dry-run', '--agent', 'json'],
+      ['tools', 'call', 'delete_event', '--input', '{"id":"e1"}', '--dry-run', '--agent', 'json'],
+    ]) {
+      const out = new CapturingWritable();
+      const err = new CapturingWritable();
+      assert.equal(await run(args, makeIo(home, out, err, fetchMock, {})), 0);
+      assert.ok(!out.text().includes(secret));
+      const parsed = JSON.parse(out.text()) as { ok: boolean; dryRun: boolean; tool: string; hasAuthHeader: boolean };
+      assert.equal(parsed.ok, true);
+      assert.equal(parsed.dryRun, true);
+      assert.equal(parsed.tool, 'delete_event');
+      assert.equal(parsed.hasAuthHeader, true);
+    }
+    const listDryOut = new CapturingWritable();
+    const listDryErr = new CapturingWritable();
+    assert.equal(await run(['tools', 'list', '--dry-run'], makeIo(home, listDryOut, listDryErr, fetchMock, {})), 2);
   } finally {
     removeTempDir(home);
   }
