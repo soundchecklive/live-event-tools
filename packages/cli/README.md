@@ -10,7 +10,7 @@ key via a browser-approval flow, for the few things that actually need one.
 ## Install (GitHub Release — no npm account needed)
 
 ```bash
-npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.0/soundchecklive-cli-0.1.0.tgz
+npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-cli-0.1.1.tgz
 ```
 
 Or run directly with no global install:

@@ -1,6 +1,6 @@
 {
   "name": "@soundchecklive/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Agent-native CLI for Soundcheck MCP tools, REST API calls, coding-agent setup, and the public live-event directory.",
   "type": "module",
   "license": "Apache-2.0",
