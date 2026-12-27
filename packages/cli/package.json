@@ -1,7 +1,7 @@
 {
   "name": "@soundchecklive/cli",
   "version": "0.1.0",
-  "description": "Setup helper that wires coding agents to the Soundcheck MCP servers and skill, and browses the public directory with no key.",
+  "description": "Agent-native CLI for Soundcheck MCP tools, REST API calls, coding-agent setup, and the public live-event directory.",
   "type": "module",
   "license": "Apache-2.0",
   "publishConfig": {
@@ -24,13 +24,11 @@
     "soundcheck": "dist/bin/soundchecklive-cli.js"
   },
   "files": [
-    "bin",
-    "src",
     "dist",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "postbuild": "chmod +x dist/bin/soundchecklive-cli.js",
     "prepare": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -7,8 +7,18 @@ Open-source schemas, CLIs, and reference catalogs for the live-event industry �
 | Package | Description |
 | --- | --- |
 | [`@soundchecklive/uef`](packages/uef) | **Universal Event Format (UEF 2.0)** — JSON Schema, standalone validator, examples, and conformance suite covering 9 live-event business archetypes. |
-| [`@soundchecklive/cli`](packages/cli) | **Soundcheck Live CLI** (`soundchecklive` / `soundcheck`) — setup helper for coding agents and keyless browser for the public live-event directory. |
+| [`@soundchecklive/cli`](packages/cli) | **Soundcheck Live CLI** (`soundchecklive` / `soundcheck`) — agent-native CLI for Soundcheck MCP tools, REST API calls, coding-agent setup, and the public live-event directory. |
 | [`@soundchecklive/places`](packages/places) | **Public Places Catalog** — curated seed dataset of well-known US live-event venues and hotels with typed TypeScript search and lookup helpers. |
+
+## Install (GitHub Releases — no npm account needed)
+
+Packages are distributed as `.tgz` tarballs on [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases/tag/v0.1.0):
+
+```bash
+npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.0/soundchecklive-cli-0.1.0.tgz
+npm install https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.0/soundchecklive-uef-0.1.0.tgz
+npm install https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.0/soundchecklive-places-0.1.0.tgz
+```
 
 ## Quick Start
 
@@ -31,12 +41,17 @@ const nashvilleVenues = searchPlaces('Nashville', { type: 'venue' });
 const msg = getPlaceById('venue_madison-square-garden');
 ```
 
-### Wire up an AI agent or browse the public directory (`@soundchecklive/cli`)
+### Use the CLI from any terminal or AI agent (`@soundchecklive/cli`)
 
 ```bash
-npx @soundchecklive/cli init --client claude-code --dry-run
-npx @soundchecklive/cli directory cities
-npx @soundchecklive/cli directory venues --city austin--tx--us
+soundcheck tools list --public --raw
+soundcheck call search_event_guides --public --input '{"query":"UEF"}' --raw
+soundcheck login
+soundcheck tools list --search events --read-only --agent json
+soundcheck api GET /api/v1/events --query limit=10 --raw
+soundcheck init --client claude-code --dry-run
+soundcheck directory cities
+soundcheck directory venues --city austin--tx--us
 ```
 
 ## Development

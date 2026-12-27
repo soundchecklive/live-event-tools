@@ -7,10 +7,20 @@ skills system of its own. `init` never handles API keys itself: it only ever wri
 *addresses*, never credentials. A separate `login` command (below) can obtain and store an API
 key via a browser-approval flow, for the few things that actually need one.
 
-**This package is not published to npm yet.** `npx @soundchecklive/cli@latest init` below is the
-command this is built to work with once it is published — it does not work from the real npm
-registry today. Until then, build and run it from a checkout (see "Development"), or test it the
-way CI does: `npm pack` the `cli/` package and `npm install` the resulting tarball.
+## Install (GitHub Release — no npm account needed)
+
+```bash
+npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.0/soundchecklive-cli-0.1.0.tgz
+```
+
+Or run directly with no global install:
+
+```bash
+soundcheck --help
+soundcheck tools list --public --raw
+```
+
+This package is distributed as a tarball attached to [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases) (npm registry publishing is planned separately).
 
 ## Usage
 
