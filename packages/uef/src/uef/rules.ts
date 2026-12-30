@@ -1,7 +1,8 @@
 import { Temporal } from 'temporal-polyfill';
 import { z } from 'zod';
 
-import type { RawJson } from '../shared/parseBoundaryTypes.js';
+import type { JsonObject, RawJson } from '../shared/parseBoundaryTypes.js';
+import { isJsonObject } from '../shared/parseBoundary.js';
 import {
   UEF_OPTION_ALIASES,
   UEF_OPTION_ALIASES_ON_CREATE,
@@ -35,6 +36,11 @@ export const UEF_CURRENCY_PATTERN = /^[A-Z]{3}$/;
 export const UEF_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 export const UEF_CIVIL_DAY = z.string().date();
 export const UEF_MAX_AMOUNT = 1e10;
+export const UEF_LEDGER_OCCURRENCE_KEY_PREFIX = 'uef:occurrence:';
+
+export function isReservedLedgerReference(reference: string): boolean {
+  return reference.trim().startsWith(UEF_LEDGER_OCCURRENCE_KEY_PREFIX);
+}
 
 export const UEF_IMPORT_CHECKED_OPTION_PATHS: ReadonlySet<string> = new Set([
   'projects[].status',
@@ -212,6 +218,138 @@ export function uefDecimalProblem(
         message: 'must be a zero or positive amount with at most two decimal places',
       }
     : undefined;
+}
+
+export function uefBookingPayableProblems(event: JsonObject, path: string): UefRuleProblem[] {
+  const problems: UefRuleProblem[] = [];
+  const text = (value: RawJson) =>
+    typeof value === 'string' ? value.trim() || undefined : undefined;
+  const rows = (value: RawJson) => (Array.isArray(value) ? value.filter(isJsonObject) : []);
+  const lines = new Map<string, JsonObject | null>();
+  rows(event.ledger_items).forEach((line, index) => {
+    if (text(line.notes)?.startsWith('source=crew_offer;')) {
+      problems.push({
+        path: `${path}.ledger_items[${index}].notes`,
+        message: 'Crew payout markers are reserved.',
+      });
+    }
+    const ref = text(line.external_id);
+    if (ref) lines.set(ref, lines.has(ref) ? null : line);
+  });
+  const linked = new Set<string>();
+  const unlinked = new Set<string>();
+  const shifts = rows(event.shifts);
+  const ids = new Map<string, number>();
+  for (const shift of shifts) {
+    const id = text(shift.external_id);
+    if (id) ids.set(id, (ids.get(id) ?? 0) + 1);
+  }
+  shifts.forEach((shift, i) => {
+    const people = rows(shift.crew);
+    const id = text(shift.external_id);
+    const currency = text(shift.currency)?.toUpperCase();
+    const emails = new Map<string, number>();
+    for (const person of people) {
+      const email = text(person.email)?.toLowerCase();
+      if (email) emails.set(email, (emails.get(email) ?? 0) + 1);
+    }
+    people.forEach((person, j) => {
+      const field = `${path}.shifts[${i}].crew[${j}].payables`;
+      const email = text(person.email)?.toLowerCase();
+      const parts = rows(person.payables);
+      if (
+        person.payables !== undefined &&
+        (!parts.length ||
+          text(person.status)?.toUpperCase() !== 'BOOKED' ||
+          !id ||
+          ids.get(id) !== 1 ||
+          !email ||
+          emails.get(email) !== 1 ||
+          !currency)
+      ) {
+        problems.push({
+          path: field,
+          message:
+            'Linked pay requires a distinct BOOKED crew email, shift external_id and currency.',
+        });
+      }
+      const seen = new Set<string>();
+      parts.forEach((part, k) => {
+        const at = `${field}[${k}]`;
+        const ref = text(part.ledger_ref);
+        const line = ref ? lines.get(ref) : undefined;
+        const component = text(part.component);
+        const sequence = part.sequence;
+        const key = component === 'SUPPLEMENT' ? `SUPPLEMENT:${String(sequence)}` : component;
+        if (
+          !key ||
+          !component ||
+          !['FEE', 'SUPPLEMENT', 'PER_DIEM'].includes(component) ||
+          seen.has(key) ||
+          (component === 'SUPPLEMENT'
+            ? typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 1
+            : sequence !== undefined)
+        ) {
+          problems.push({
+            path: at,
+            message:
+              'Use one FEE, one PER_DIEM and a distinct positive sequence for each SUPPLEMENT.',
+          });
+        } else {
+          seen.add(key);
+        }
+        if (
+          !ref ||
+          !/^soundcheck:ledger_item:\S+$/.test(ref) ||
+          !line ||
+          text(line.type)?.toUpperCase() !== 'PAYABLE' ||
+          linked.has(ref)
+        ) {
+          problems.push({
+            path: at,
+            message: 'Reference one unclaimed Soundcheck PAYABLE on this event.',
+          });
+        } else if (
+          text(line.notes) ||
+          !currency ||
+          text(line.currency)?.toUpperCase() !== currency
+        ) {
+          problems.push({
+            path: at,
+            message: 'The booking payable must state the shift currency and have no custom notes.',
+          });
+        } else {
+          linked.add(ref);
+        }
+      });
+      if (!seen.has('FEE')) {
+        if (parts.some((part) => text(part.component) === 'SUPPLEMENT')) {
+          problems.push({
+            path: field,
+            message: 'A supplement must be linked with its original fee.',
+          });
+        }
+        unlinked.add(`Crew offer payout - ${text(shift.title) ?? ''}`);
+      }
+    });
+  });
+  for (const line of rows(event.ledger_items)) {
+    const ref = text(line.external_id);
+    if (
+      ref?.startsWith('soundcheck:ledger_item:') &&
+      !linked.has(ref) &&
+      text(line.type)?.toUpperCase() === 'PAYABLE' &&
+      unlinked.has(text(line.description) ?? '')
+    ) {
+      problems.push({
+        path: `${path}.ledger_items`,
+        message:
+          'Crew payouts could duplicate booked pay. Export the workspace again with booking payable references or review these payouts before importing.',
+      });
+      break;
+    }
+  }
+  return problems;
 }
 
 export function uefDuplicateRefProblems(

@@ -12,11 +12,11 @@ Open-source schemas, CLIs, and reference catalogs for the live-event industry â€
 
 ## Install (GitHub Releases â€” no npm account needed)
 
-Packages are distributed as `.tgz` tarballs on [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases/tag/v0.1.1):
+Packages are distributed as `.tgz` tarballs on [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases). Download the UEF tarball from the release you want, verify its SHA-256 checksum, and install it from the download directory. For a local build, run `npm pack --workspace @soundchecklive/uef` in this repository.
 
 ```bash
 npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-cli-0.1.1.tgz
-npm install https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-uef-0.1.0.tgz
+npm install ./soundchecklive-uef-0.2.0.tgz
 npm install https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-places-0.1.0.tgz
 ```
 
@@ -63,6 +63,7 @@ npm install
 npm run build
 npm run typecheck
 npm test
+npm run pack:check
 ```
 
 ## Community & Policies

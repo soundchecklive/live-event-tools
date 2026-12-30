@@ -1,10 +1,11 @@
-import { Temporal } from 'temporal-polyfill';
-
 import { parseJsonText } from '../shared/parseBoundary.js';
 import type { JsonObject, RawJson } from '../shared/parseBoundaryTypes.js';
 import { resolveImportOrgRole } from './roles.js';
+import { isUefEventTime, uefScheduleProblems, UEF_LOCAL_TIME } from './scheduleRules.js';
 import {
+  isReservedLedgerReference,
   isUefIanaTimeZone,
+  uefBookingPayableProblems,
   uefCurrencyProblem,
   uefDateProblem,
   uefDecimalProblem,
@@ -16,6 +17,7 @@ import {
   uefStringListProblems,
   UEF_CIVIL_DAY,
   UEF_IMPORT_CHECKED_OPTION_PATHS,
+  UEF_LEDGER_OCCURRENCE_KEY_PREFIX,
 } from './rules.js';
 import validateSchema from './generated/validateSchema.standalone.js';
 import {
@@ -39,7 +41,6 @@ export type ValidateUefResult = {
   schema_version: string;
 };
 
-const LOCAL_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const PROJECT_ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAJOR_VERSION = UEF_SCHEMA_VERSION.split('.')[0];
 
@@ -126,6 +127,9 @@ export function validateUef(input: RawJson): ValidateUefResult {
   checkCurrencies(doc, errors);
   checkAnyOf(doc, errors);
   checkActNames(doc, errors);
+  for (const problem of uefScheduleProblems(doc, '')) {
+    errors.push(issue(problem.path, problem.message));
+  }
   rows(doc.projects).forEach((project, index) =>
     checkProject(project, `projects[${index}]`, errors)
   );
@@ -238,25 +242,20 @@ function checkProject(project: JsonObject, path: string, errors: Issues): void {
   if (end < start) errors.push(issue(`${path}.end_date`, 'is before start_date'));
 }
 
-function isEventTime(value: string, allowDate: boolean): boolean {
-  if (allowDate && UEF_CIVIL_DAY.safeParse(value).success) return true;
-  try {
-    Temporal.Instant.from(value);
-    return true;
-  } catch {
-    if (!/^\d{4}-\d{2}-\d{2}[T ]/.test(value)) return false;
-  }
-  try {
-    Temporal.PlainDateTime.from(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function checkEventValues(event: JsonObject, path: string, errors: Issues): void {
+  for (const problem of uefBookingPayableProblems(event, path))
+    errors.push(issue(problem.path, problem.message));
   rows(event.ledger_items).forEach((line, index) => {
     const linePath = `${path}.ledger_items[${index}]`;
+    const reference = text(line.external_id);
+    if (reference !== undefined && isReservedLedgerReference(reference)) {
+      errors.push(
+        issue(
+          `${linePath}.external_id`,
+          `uses the reserved ${UEF_LEDGER_OCCURRENCE_KEY_PREFIX} prefix`
+        )
+      );
+    }
     const type = text(line.type)?.toUpperCase();
     if (
       text(line.status)?.toUpperCase() === 'PAID' &&
@@ -276,26 +275,8 @@ function checkEventValues(event: JsonObject, path: string, errors: Issues): void
   }
   for (const key of ['start_time', 'end_time']) {
     const value = text(event[key]);
-    if (value !== undefined && !isEventTime(value, false)) {
+    if (value !== undefined && !isUefEventTime(value, false)) {
       errors.push(issue(`${path}.${key}`, 'must be a valid timestamp or local date-time'));
-    }
-  }
-  rows(event.shifts).forEach((shift, index) => {
-    const shiftPath = `${path}.shifts[${index}]`;
-    validateCallTimes(shift, shiftPath, errors);
-    rows(shift.days).forEach((day, dayIndex) =>
-      validateCallTimes(day, `${shiftPath}.days[${dayIndex}]`, errors)
-    );
-  });
-}
-
-function validateCallTimes(row: JsonObject, path: string, errors: Issues): void {
-  for (const key of ['call_start', 'call_end']) {
-    const value = text(row[key]);
-    if (value !== undefined && !isEventTime(value, true)) {
-      errors.push(
-        issue(`${path}.${key}`, 'must be a valid civil date, timestamp or local date-time')
-      );
     }
   }
 }
@@ -414,7 +395,7 @@ function checkTemplateTiming(event: JsonObject, path: string, errors: Issues): v
   const timing = rows([event.template_timing])[0];
   if (timing !== undefined) {
     const clock = text(timing.start_clock);
-    if (clock !== undefined && !LOCAL_TIME.test(clock)) {
+    if (clock !== undefined && !UEF_LOCAL_TIME.test(clock)) {
       errors.push(issue(`${path}.template_timing.start_clock`, 'must be a 24-hour HH:MM time'));
     }
     rows(timing.sections).forEach((section, index) => {
@@ -484,16 +465,6 @@ function checkEvent(event: JsonObject, path: string, errors: Issues): void {
         errors.push(issue(`${dayPath}.date`, "is outside the gig's dates"));
       }
     }
-    rows(day.run_of_show).forEach((cue, cueIndex) => {
-      for (const key of ['start', 'end']) {
-        const value = text(cue[key]);
-        if (value !== undefined && !LOCAL_TIME.test(value)) {
-          errors.push(
-            issue(`${dayPath}.run_of_show[${cueIndex}].${key}`, 'must be a 24-hour HH:MM time')
-          );
-        }
-      }
-    });
   });
 }
 

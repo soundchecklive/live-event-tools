@@ -40,6 +40,72 @@ const errorAt = (path: string, message: string) =>
   expect.objectContaining({ path, message: expect.stringContaining(message), severity: 'error' });
 
 describe('validateUef', () => {
+  it('links one booking to one payable in its own event without comparing its rate to the bill', () => {
+    const ref = 'soundcheck:ledger_item:original';
+    const person = {
+      email: 'crew@example.test',
+      status: 'BOOKED',
+      payables: [{ ledger_ref: ref, component: 'FEE' }],
+      rate: 800,
+    };
+    const shift = {
+      title: 'Audio',
+      external_id: 'shift-1',
+      currency: 'USD',
+      seats: 1,
+      crew: [person],
+    };
+    const line = {
+      external_id: ref,
+      type: 'PAYABLE',
+      description: 'Crew offer payout - Audio',
+      amount: 1200,
+      currency: 'USD',
+      recorded_status: 'PAID',
+    };
+    const file = (crew: JsonObject[], items: JsonObject[]) =>
+      gig({ shifts: [{ ...shift, crew }], ledger_items: items });
+    expect(validateUef(file([person], [line])).errors).toEqual([]);
+    for (const items of [
+      [],
+      [line, line],
+      [{ ...line, type: 'RECEIVABLE' }],
+      [{ ...line, currency: 'CAD' }],
+      [{ ...line, currency: undefined }],
+      [{ ...line, notes: 'source=crew_offer;offer_id=foreign' }],
+    ]) {
+      expect(validateUef(file([person], items)).valid).toBe(false);
+    }
+    for (const crew of [
+      [person, { ...person, email: 'someone@example.test' }],
+      [{ ...person, status: 'PENDING' }],
+      [{ ...person, email: undefined }],
+      [{ ...person, payables: [{ ledger_ref: 'other', component: 'FEE' }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'SUPPLEMENT', sequence: 1 }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'FEE', sequence: 2 }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'TRAVEL' }] }],
+      [{ ...person, payables: [] }],
+      [{ email: person.email, rate: 300 }],
+      [{ email: person.email, status: person.status, rate: person.rate }],
+    ]) {
+      expect(validateUef(file(crew, [line])).valid).toBe(false);
+    }
+    const other = {
+      ...line,
+      description: 'Rental',
+      external_id: 'soundcheck:ledger_item:separate',
+    };
+    expect(validateUef(file([person], [line, other])).valid).toBe(true);
+    const supplemental = {
+      ...person,
+      payables: [
+        ...person.payables,
+        { ledger_ref: other.external_id, component: 'SUPPLEMENT', sequence: 1 },
+      ],
+    };
+    expect(validateUef(file([supplemental], [line, other])).errors).toEqual([]);
+  });
+
   it.each(['Confirmed', 'on-hold', 'Canceled'])(
     'accepts the booking word %s as a gig status',
     (status) => {
