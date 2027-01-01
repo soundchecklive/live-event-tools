@@ -8,15 +8,13 @@ See the [full UEF specification](https://docs.soundchecklive.io/features/imports
 
 ## Install
 
-The package version is **0.2.0**. The document format remains **UEF 2.0**. Use Node.js 20 or later and ES modules.
-
-Download the tarball and checksum file from [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases). After verifying the checksum, install the local archive.
+Install [`@soundchecklive/uef` from npm](https://www.npmjs.com/package/@soundchecklive/uef) in a project that uses Node.js 20 or later and ES modules.
 
 ```bash
-npm install ./soundchecklive-uef-0.2.0.tgz
+npm install @soundchecklive/uef@0.2.0
 ```
 
-To build from source, run `npm ci` and `npm pack --workspace @soundchecklive/uef` at the repository root. Run `npm run pack:check` to install a fresh archive in a temporary project, typecheck an ES module consumer, and test the shipped documents.
+The checker validates **UEF 2.0** documents. Keep `schema_version` at `"2.0"` in your files. The [0.2.0 release](https://github.com/soundchecklive/live-event-tools/releases/tag/v0.2.0) includes upgrade notes, a tarball and its SHA-256 checksum.
 
 ## Usage
 
@@ -74,6 +72,10 @@ The package includes 72 accepted and rejected examples in `conformance/uef-docum
 - `touring-artist`
 - `venue`
 - `wedding-band`
+
+## Build from source
+
+At the repository root, run `npm ci` and `npm pack --workspace @soundchecklive/uef`. Run `npm run pack:check` to install a fresh archive in a temporary project, typecheck an ES module consumer, and test the shipped documents.
 
 ## License
 

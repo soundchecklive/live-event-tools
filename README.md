@@ -10,13 +10,24 @@ Open-source schemas, CLIs, and reference catalogs for the live-event industry �
 | [`@soundchecklive/cli`](packages/cli) | **Soundcheck Live CLI** (`soundchecklive` / `soundcheck`) — agent-native CLI for Soundcheck MCP tools, REST API calls, coding-agent setup, and the public live-event directory. |
 | [`@soundchecklive/places`](packages/places) | **Public Places Catalog** — curated seed dataset of well-known US live-event venues and hotels with typed TypeScript search and lookup helpers. |
 
-## Install (GitHub Releases — no npm account needed)
+## Install
 
-Packages are distributed as `.tgz` tarballs on [GitHub Releases](https://github.com/soundchecklive/live-event-tools/releases). Download the UEF tarball from the release you want, verify its SHA-256 checksum, and install it from the download directory. For a local build, run `npm pack --workspace @soundchecklive/uef` in this repository.
+### UEF checker
+
+Install [`@soundchecklive/uef` from npm](https://www.npmjs.com/package/@soundchecklive/uef). Use Node.js 20 or later and ES modules.
+
+```bash
+npm install @soundchecklive/uef@0.2.0
+```
+
+The [0.2.0 release](https://github.com/soundchecklive/live-event-tools/releases/tag/v0.2.0) includes upgrade notes, a tarball and its SHA-256 checksum. Keep `schema_version` at `"2.0"` in your UEF files.
+
+### CLI and Places
+
+Install the CLI and the Places catalog from [GitHub release v0.1.1](https://github.com/soundchecklive/live-event-tools/releases/tag/v0.1.1).
 
 ```bash
 npm install -g https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-cli-0.1.1.tgz
-npm install ./soundchecklive-uef-0.2.0.tgz
 npm install https://github.com/soundchecklive/live-event-tools/releases/download/v0.1.1/soundchecklive-places-0.1.0.tgz
 ```
 
@@ -29,7 +40,7 @@ import { validateUef, getUefExamples } from '@soundchecklive/uef';
 
 const [example] = getUefExamples();
 const result = validateUef(example);
-console.log(result.valid, result.errors);
+console.log(result.valid, result.errors); // true []
 ```
 
 ### Search venues & hotels (`@soundchecklive/places`)
