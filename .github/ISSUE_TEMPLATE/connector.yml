@@ -1,11 +1,11 @@
 name: List a tool or improve an integration
-description: Propose a tool, a data direction or a correction to a UEF mapping
+description: Suggest a free listing, a mapping correction or a brand update
 title: "[Marketplace] "
 body:
   - type: markdown
     attributes:
       value: |
-        This is a public issue. Use invented examples and public documentation only.
+        Listings are free. Anyone can suggest a change. This is a public issue. Use invented examples and public documentation only.
         For a native integration, [contact the partner team](https://docs.soundchecklive.io/developers/partners).
   - type: dropdown
     id: change
@@ -15,6 +15,7 @@ body:
         - List a tool
         - Add an input or output to a listed tool
         - Correct a field mapping or an example
+        - Update a logo or brand name
     validations:
       required: true
   - type: input
@@ -27,8 +28,8 @@ body:
   - type: textarea
     id: workflow
     attributes:
-      label: What should someone be able to do?
-      description: Name the source and destination. Include a public API or file reference for each direction you propose.
+      label: What should change?
+      description: For a mapping, name the source and destination and include public docs for each direction. For a brand change, describe the correction and link the official guidance.
     validations:
       required: true
   - type: textarea
@@ -43,10 +44,15 @@ body:
       label: Inputs to the tool
       description: Which records and fields can the tool accept? Mention any required values or conversions.
       placeholder: "A new event needs a title, start time and timezone."
+  - type: textarea
+    id: branding
+    attributes:
+      label: Brand name, logo and usage guidelines
+      description: Optional for listing a tool. Link to the provider's public brand page or approved icon. No uploads or private files.
   - type: checkboxes
     id: safety
     attributes:
       label: Public submission
       options:
-        - label: I described at least one direction and included no credentials, private URLs or customer data.
+        - label: I used public references and included no credentials, private URLs or customer data.
           required: true

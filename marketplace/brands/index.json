@@ -1,0 +1,37 @@
+[
+  {
+    "id": "google_calendar",
+    "name": "Google Calendar",
+    "homepage": "https://calendar.google.com/",
+    "source": "https://www.gstatic.com/images/branding/product/2x/calendar_2020q4_48dp.png",
+    "sha256": "c2a7600e39f41146589f8ff9111d6f756f94d0af6f83ec98ab6768c985bf7d3b"
+  },
+  {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "homepage": "https://www.hubspot.com/",
+    "source": "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+    "sha256": "81ba53ce8917d2e443e5f4b17bbb8239ee7d73e8212008c4299525a0b80caf1a"
+  },
+  {
+    "id": "luma",
+    "name": "Luma",
+    "homepage": "https://luma.com/",
+    "source": "https://luma.com/apple-touch-icon.png",
+    "sha256": "80b442343a553c21052d2f45c084452858e9a630b2d58082ffe749558a2f8aec"
+  },
+  {
+    "id": "pretix",
+    "name": "pretix",
+    "homepage": "https://pretix.eu/",
+    "source": "https://static.pretix.cloud/static/pretixbase/img/icons/favicon-194x194.e7c065087891.png",
+    "sha256": "eff018990228a9ab0870da353678a89a5a12a08d7bb3d0b287ecae4751b244e0"
+  },
+  {
+    "id": "soundcheck",
+    "name": "Soundcheck Live",
+    "homepage": "https://soundchecklive.io/",
+    "source": "https://directory.soundchecklive.io/favicon-96.png",
+    "sha256": "d024c97d7cbeb53902b7b1b342ca2a903e75d13d26feed5d6e4e71920fb0d72e"
+  }
+]

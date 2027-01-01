@@ -60,7 +60,7 @@ Use the [UEF marketplace](marketplace/README.md) to find tools that send or acce
 
 From a checkout, run `npm ci`, `npm run build` and `npm run marketplace:build`. Open `dist/uef-marketplace.html` in a browser or read `dist/uef-marketplace.json` in your own tool. The viewer works offline.
 
-Providers can [request a native integration](https://docs.soundchecklive.io/developers/partners). Anyone can [suggest a tool](https://github.com/soundchecklive/live-event-tools/issues/new/choose) or [contribute a mapping](marketplace/README.md#contribute-a-listing).
+**Listings are free.** Anyone can [suggest a tool or logo](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml), [contribute a mapping](marketplace/README.md#contribute-a-listing) or [volunteer to maintain it](https://github.com/soundchecklive/live-event-tools/issues/new?template=maintainer.yml). Providers can [request a verified native integration](https://docs.soundchecklive.io/developers/partners) through the partner program. Review applies to the specific data direction and collection. A logo identifies a tool and carries no endorsement.
 
 ## Development
 

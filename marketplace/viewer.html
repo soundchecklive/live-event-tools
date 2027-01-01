@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Integration marketplace · Soundcheck Live</title>
   <style>/* STYLE */</style>
@@ -11,10 +11,7 @@
 <body>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#browse">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4M7 4v6m10 4v6"/></svg>
-        Soundcheck Live
-      </a>
+      <a class="brand" href="#browse">Soundcheck Live</a>
       <span class="tag">Preview</span>
       <a class="right" href="https://docs.soundchecklive.io/features/imports/universal-event-format" target="_blank" rel="noopener">UEF guide</a>
     </div>
@@ -23,9 +20,9 @@
     <div class="heading">
       <div>
         <h1>Integration marketplace</h1>
-        <p>Find what a tool sends or accepts. Compare fields using the Universal Event Format.</p>
+        <p>Compare what tools send and accept using the Universal Event Format (UEF).</p>
       </div>
-      <button type="button" class="primary" id="list">List a tool</button>
+      <button type="button" class="primary" id="list">List a tool for free</button>
     </div>
     <nav aria-label="Marketplace views">
       <a href="#browse" id="browse-link">Browse tools</a>
@@ -38,6 +35,12 @@
         <label class="search">Search<input type="search" id="search" placeholder="Tool, collection or field"></label>
         <label>Direction<select id="direction"><option value="">Sends or accepts</option><option value="outputs">Sends</option><option value="inputs">Accepts</option></select></label>
         <label>UEF collection<select id="collection"></select></label>
+        <label>Listing status<select id="status">
+          <option value="">All listings</option>
+          <option value="open">Open to maintainers</option>
+          <option value="maintained">Community maintained</option>
+          <option value="verified">Verified native</option>
+        </select></label>
         <button id="clear" type="button">Reset</button>
       </div>
       <div class="split">
@@ -72,25 +75,28 @@
     </section>
     <footer>
       <span id="coverage"></span>
-      <p>Reference listings describe selected fields. A listing does not imply a partnership, an installed connector or permission to sync.</p>
+      <p>Listings and community contributions are free. Provider fees and API terms may apply. A listing grants no account access.</p>
+      <p>Names and logos belong to their owners and identify the tools. Only the exact direction and collection marked <strong>Verified native</strong> have passed partner review.</p>
     </footer>
   </main>
   <dialog id="submit" aria-labelledby="submit-title">
     <div class="row">
-      <h2 id="submit-title">List a tool</h2>
+      <h2 id="submit-title">List a tool for free</h2>
       <button type="button" id="close" class="right">Close</button>
     </div>
-    <p>Describe what your tool sends and accepts separately. Link to the public API docs for each direction.</p>
-    <h3>Partner program</h3>
-    <p>Represent the provider? Request a native integration and identify the people responsible for support and API changes.</p>
-    <a href="mailto:info@soundchecklive.io?subject=Native%20integration%20and%20UEF%20listing">Contact the partner team</a>
-    <h3>Community contribution</h3>
-    <p>Suggest a tool or improve a listing. Download an existing listing as a template, add synthetic examples and submit a pull request.</p>
-    <div class="row">
-      <a href="https://github.com/soundchecklive/live-event-tools/issues/new/choose" target="_blank" rel="noopener">Propose a listing</a>
-      <a href="https://github.com/soundchecklive/live-event-tools/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribution guide</a>
+    <p>Anyone can propose a listing or improve a mapping. No partner membership is required.</p>
+    <div class="row section">
+      <span id="request-logo"></span>
+      <label>Tool<select id="request-tool"></select></label>
+      <label id="request-scope">Direction and collection<select id="request-operation"></select></label>
     </div>
-    <p class="notice">Keep credentials, private URLs and customer records out of submissions. Both paths require review.</p>
+    <h3>Community listing</h3>
+    <p>Describe what the tool sends or accepts. Share public docs and an optional link to the official logo and brand guidelines.</p>
+    <div class="row" id="community-actions"></div>
+    <h3>Native partner program</h3>
+    <p>Represent the provider? Prepare a request for Soundcheck to review your identity, data flow, permissions and support plan.</p>
+    <div class="row" id="partner-actions"></div>
+    <p class="notice">Review your draft before sending it. Leave out credentials, private URLs and customer records. Nothing is sent automatically.</p>
   </dialog>
   <script type="application/json" id="data">CATALOG_DATA</script>
   <script type="module">/* MODULE */</script>

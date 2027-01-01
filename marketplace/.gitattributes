@@ -1,0 +1,2 @@
+listings/*.json text eol=lf
+brands/*.png binary

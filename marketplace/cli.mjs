@@ -1,13 +1,16 @@
 import { catalog, checkListing, readJson } from './catalog.mjs';
 import { preview } from './mapping.mjs';
+import { marketplace } from './program.mjs';
 
 function run([action, target, file, extra]) {
   if (action === 'check' && !file) {
-    const listings = target ? [checkListing(readJson(target))] : catalog();
-    for (const { tool, tested } of listings) {
+    const listings = target ? [checkListing(readJson(target))] : marketplace();
+    for (const { tool, tested, maintainer, native } of listings) {
       const summary = rows => rows.map(r => r.collection).join(', ') || 'none';
       const status = tested ? tested.mapping.cases.length + ' event cases passed' : 'reference';
-      console.log(tool.id + ' · accepts ' + summary(tool.inputs) + ' · sends ' + summary(tool.outputs) + ' · ' + status);
+      const review = native ? ' · ' + (maintainer ? '@' + maintainer.github : 'open to maintainers') +
+        ' · verified native scopes: ' + native.length : '';
+      console.log(tool.id + ' · accepts ' + summary(tool.inputs) + ' · sends ' + summary(tool.outputs) + ' · ' + status + review);
     }
     return;
   }

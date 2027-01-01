@@ -2,7 +2,9 @@
 
 Find a tool by the data it can send or accept. To compare a calendar with a ticketing tool, look at the ticketing tool's **outputs** and the calendar's **inputs**. Both use the same field names from [UEF 2.0](https://docs.soundchecklive.io/features/imports/universal-event-format).
 
-This repository contains an offline preview. You can explore it without a login, an API key or a running service. The starter listings are independent references to public documentation. They do not establish vendor partnerships or authorize a sync.
+**Listing a tool is free.** Anyone can submit a mapping or keep one up to date. You do not need a partnership, a logo or a paid Soundcheck plan. A provider may charge for its own API, and individual products can have plan or permission requirements.
+
+This repository contains an offline preview. You can explore it without a login, an API key or a running service. The starter listings describe selected fields from public documentation. Their names and logos identify the tools. A listing grants no account access.
 
 ## Open the catalog
 
@@ -14,8 +16,8 @@ npm run build
 npm run marketplace:build
 ```
 
-- Open `dist/uef-marketplace.html`. **Browse tools** filters by direction, collection and field. **Compare fields** shows the intersection and gaps for a sender and a receiver. **UEF fields** includes even the fields that no listing covers.
-- Read `dist/uef-marketplace.json` for the same data in a program. It includes the UEF version, collection labels, field definitions, listings and tested sample documents.
+- Open `dist/uef-marketplace.html`. **Browse tools** filters by direction, collection, field and listing status. **Compare fields** shows the intersection and gaps for a sender and a receiver. **UEF fields** links each tool to its exact input or output. It includes fields that no listing covers.
+- Read `dist/uef-marketplace.json` for the same data in a program. It includes the UEF version, collection labels, field definitions, listings and tested sample documents. The `program` object records the free listing policy. Each entry has its listing digest, optional brand and maintainer, and any reviewed native scopes. Downloading a single listing gives you only the editable mapping.
 - Run `npm run marketplace:check` to print the directory and verify every listing. Run `npm run -s marketplace:preview -- luma` for a UEF document built from invented examples.
 
 For example, [Luma](listings/luma.json) sends a title as `name`. [Google Calendar](listings/google_calendar.json) accepts a title as `summary`. They share `events[].title`. A location string can also match, but it cannot supply Soundcheck's separate `venue_ref` on its own. A gap can mean an incomplete listing. Check the linked sources before deciding that a provider lacks a feature.
@@ -26,11 +28,33 @@ For example, [Luma](listings/luma.json) sends a title as `name`. [Google Calenda
 
 | Who | What to do | What gets reviewed |
 | --- | --- | --- |
-| A provider seeking a native integration | [Contact the partner team](mailto:info@soundchecklive.io?subject=Native%20integration%20and%20UEF%20listing) with your product, public docs, support owner and proposed data flow. | Provider identity, support arrangements, authorization, required permissions and how to handle changes. See the [partner guide](https://docs.soundchecklive.io/developers/partners). |
-| Someone proposing a tool or reporting a gap | [Open a marketplace issue](https://github.com/soundchecklive/live-event-tools/issues/new/choose) with public references. | The use case, possible duplicates, and which tool sends or accepts each field. |
+| Someone proposing a tool or reporting a gap | [Open a marketplace issue](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml) with public references. | The use case, possible duplicates, and which tool sends or accepts each field. |
 | A contributor adding or correcting a mapping | Send a pull request with one listing and synthetic cases where applicable. | Field semantics, privacy, reproducibility and compatibility with the existing listing. |
+| A volunteer maintaining a mapping | [Volunteer, arrange a handoff or step down](https://github.com/soundchecklive/live-event-tools/issues/new?template=maintainer.yml) using your own GitHub account. | Consent, scope, supporting references and any open corrections. |
+| A provider seeking a verified native integration | In the viewer, choose **Listing & partner options** for an existing tool or **List a tool for free** for a new one. Select a direction, then draft an email or download a brief for [the partner team](mailto:info@soundchecklive.io?subject=Native%20integration%20and%20UEF%20listing). | Provider identity, support arrangements, API terms, permissions, field coverage and change handling. See the [partner guide](https://docs.soundchecklive.io/developers/partners). |
 
 These paths share one tool ID. Providers can build on community work. A listing, OAuth app or passing test never grants partner status, adds a credential or switches on a connection.
+
+## Maintain a listing
+
+**Open to maintainers** means anyone can volunteer. **Community maintained** gives credit to a volunteer who agreed to track changes in the provider's docs, check proposed corrections and keep synthetic examples current. Anyone can still contribute. For a handoff, the incoming volunteer confirms in the issue. Stepping down leaves the mapping available for the next volunteer.
+
+**Verified native** applies only to the reviewed tool, exact listing revision, direction and UEF collection. For example, reviewing a calendar's event output would say nothing about its event input. A community maintainer and a native partner can work on the same tool. Requesting a listing or providing a logo never adds a badge.
+
+### Logos and brand changes
+
+Use the [listing form](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml) to share the correct product name, a public provider asset link, usage guidance or a removal request. If needed, use the [private trademark contact](../TRADEMARKS.md). The viewer shows initials until artwork is reviewed. It never requests a logo from a provider when opened.
+
+### Publisher review
+
+Soundcheck reviews each change before publication. Submit only mapping data in listing PRs. The CI check for fork submissions keeps the [curation records](curation.json) and [brand files](brands) separate. Review the source and evidence before accepting a change to either file in the publisher repository.
+
+- **Community** — After the volunteer opts in, record the tool `id`, public `github` handle without the at sign and numeric `issue` in `maintainers`. Replace the record for a handoff or remove it on withdrawal. Credit confers no repository permissions.
+- **Brand** — Check the official source, permitted usage and product identity. Save the original square PNG at `brands/<id>.png` (32–512 px, at most 64 KiB). Record the exact `id`, `name`, `homepage`, public HTTPS `source` and lowercase file `sha256` in [the index](brands/index.json). Remove the asset and record together to return to initials. A brand review is separate from a native review.
+- **Native** — Copy only the public record approved by the partner team into `native`. Check the tool `id`, `side`, `collection`, exact listing file `sha256`, public Soundcheck `support` guide and exclusive UTC `validUntil` date. Never put partner evidence or account details in this repository. A change to the listing invalidates the badge until reviewed again, so corrections can proceed without preserving an outdated claim.
+- **Withdrawal** — Remove the affected approval and rebuild the catalog. A static copy cannot learn about a later withdrawal. Consumers must refresh from the publisher, check the digest and treat the approval as expired at 00:00 UTC on `validUntil`. A catalog is never an authorization source.
+
+Run `npm run test:marketplace` after changes. Check both directions in the viewer. The starter listings are independent references, with no partner designations.
 
 ## Contribute a listing
 

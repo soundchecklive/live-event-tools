@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { UEF_DOCUMENT_COLLECTIONS, UEF_DOCUMENT_FIELDS, UEF_SCHEMA_VERSION } from '@soundchecklive/uef';
-import { catalog } from './catalog.mjs';
+import { marketplace, program } from './program.mjs';
 
 const source = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const data = {
@@ -9,7 +9,8 @@ const data = {
   version: UEF_SCHEMA_VERSION,
   labels: Object.fromEntries(Object.entries(UEF_DOCUMENT_COLLECTIONS).map(([id, v]) => [id, v.label])),
   fields: UEF_DOCUMENT_FIELDS,
-  listings: catalog().map(({ tool, tested }) => ({ tool, example: tested?.example })),
+  program,
+  listings: marketplace().map(({ tested, ...entry }) => ({ ...entry, example: tested?.example })),
 };
 const js = source('viewer.mjs').replaceAll('\r\n', '\n');
 const hash = createHash('sha256').update(js).digest('base64');
