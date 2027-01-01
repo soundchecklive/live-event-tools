@@ -12,4 +12,8 @@ You may not:
 - Imply endorsement, sponsorship, or official affiliation with Soundcheck Live, Inc. without written permission.
 - Use "Soundcheck" or "Soundcheck Live" as the primary name of a competing hosted product or service.
 
-For trademark questions, contact [info@soundchecklive.io](mailto:info@soundchecklive.io).
+## Integration marketplace
+
+Product names and the [catalog icons](marketplace/brands/index.json) identify the tools being described. The marks belong to their respective owners. No trademark rights or endorsement are conveyed by a listing, an example or the repository license. The artwork in `marketplace/brands/*.png` is excluded from the Apache-2.0 license for the code. Check each owner's terms before reusing artwork.
+
+For trademark questions, corrections or removal requests, contact [info@soundchecklive.io](mailto:info@soundchecklive.io).

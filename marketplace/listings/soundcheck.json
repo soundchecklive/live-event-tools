@@ -1,0 +1,132 @@
+{
+  "format": "uef-listing/v1",
+  "id": "soundcheck",
+  "name": "Soundcheck Live",
+  "homepage": "https://soundchecklive.io/",
+  "auth": "file_export",
+  "scope": "A selection of UEF file import and workspace export fields. Export availability depends on plan and role. The fields present depend on the workspace.",
+  "inputs": [
+    {
+      "collection": "events",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "external_id": "external_id",
+        "title": "title",
+        "event_date": "event_date",
+        "end_date": "end_date",
+        "start_time": "start_time",
+        "end_time": "end_time",
+        "timezone": "timezone",
+        "location": "location",
+        "location_name": "location_name",
+        "venue_ref": "venue_ref",
+        "client_ref": "client_ref"
+      }
+    },
+    {
+      "collection": "venues",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "country": "country",
+        "capacity": "capacity"
+      }
+    },
+    {
+      "collection": "clients",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "city": "city",
+        "state": "state",
+        "phone": "phone",
+        "email": "email",
+        "website": "website"
+      }
+    },
+    {
+      "collection": "projects",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "description": "description",
+        "start_date": "start_date",
+        "end_date": "end_date"
+      }
+    },
+    {
+      "collection": "acts",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "is_external": "is_external",
+        "notes": "notes"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "collection": "events",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "external_id": "external_id",
+        "title": "title",
+        "event_date": "event_date",
+        "end_date": "end_date",
+        "start_time": "start_time",
+        "end_time": "end_time",
+        "timezone": "timezone",
+        "location": "location",
+        "location_name": "location_name",
+        "venue_ref": "venue_ref",
+        "client_ref": "client_ref"
+      }
+    },
+    {
+      "collection": "venues",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "country": "country",
+        "capacity": "capacity"
+      }
+    },
+    {
+      "collection": "clients",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "city": "city",
+        "state": "state",
+        "phone": "phone",
+        "email": "email",
+        "website": "website"
+      }
+    },
+    {
+      "collection": "projects",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "description": "description",
+        "start_date": "start_date",
+        "end_date": "end_date"
+      }
+    },
+    {
+      "collection": "acts",
+      "docs": "https://docs.soundchecklive.io/features/imports/universal-event-format",
+      "fields": {
+        "name": "name",
+        "is_external": "is_external",
+        "notes": "notes"
+      }
+    }
+  ]
+}

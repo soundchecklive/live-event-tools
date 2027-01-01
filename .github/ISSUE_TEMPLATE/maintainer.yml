@@ -1,0 +1,41 @@
+name: Maintain a community mapping
+description: Volunteer to keep a listing current, arrange a handoff or step down
+title: "[Marketplace] Maintain "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Community maintenance is free. You can submit fixes without taking on maintenance.
+        Volunteers use their own public GitHub handle. This request grants no product access, repository permissions or partner status.
+  - type: input
+    id: tool
+    attributes:
+      label: Listing ID and public tool website
+    validations:
+      required: true
+  - type: dropdown
+    id: action
+    attributes:
+      label: Request
+      options:
+        - Volunteer to maintain this mapping
+        - Arrange a handoff
+        - Step down
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What needs attention?
+      description: Mention inputs or outputs, relevant public documentation and proposed updates. For a handoff, the incoming volunteer must confirm here using their own account.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public request
+      options:
+        - label: I am acting for myself. I understand accepted volunteers are credited by public GitHub handle.
+          required: true
+        - label: This request has no personal contact details, credentials, private URLs or customer data.
+          required: true

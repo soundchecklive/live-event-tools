@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Integration marketplace · Soundcheck Live</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#browse">Soundcheck Live</a>
+      <span class="tag">Preview</span>
+      <a class="right" href="https://docs.soundchecklive.io/features/imports/universal-event-format" target="_blank" rel="noopener">UEF guide</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>Integration marketplace</h1>
+        <p>Compare what tools send and accept using the Universal Event Format (UEF).</p>
+      </div>
+      <button type="button" class="primary" id="list">List a tool for free</button>
+    </div>
+    <nav aria-label="Marketplace views">
+      <a href="#browse" id="browse-link">Browse tools</a>
+      <a href="#compare" id="compare-link">Compare fields</a>
+      <a href="#fields" id="fields-link">UEF fields</a>
+    </nav>
+    <noscript>Enable JavaScript to browse this offline catalog.</noscript>
+    <section id="browse" aria-label="Browse tools">
+      <div class="toolbar">
+        <label class="search">Search<input type="search" id="search" placeholder="Tool, collection or field"></label>
+        <label>Direction<select id="direction"><option value="">Sends or accepts</option><option value="outputs">Sends</option><option value="inputs">Accepts</option></select></label>
+        <label>UEF collection<select id="collection"></select></label>
+        <label>Listing status<select id="status">
+          <option value="">All listings</option>
+          <option value="open">Open to maintainers</option>
+          <option value="maintained">Community maintained</option>
+          <option value="verified">Verified native</option>
+        </select></label>
+        <button id="clear" type="button">Reset</button>
+      </div>
+      <div class="split">
+        <section class="panel directory" aria-label="Matching tools">
+          <h2 class="panel-title" id="count" aria-live="polite"></h2>
+          <select id="picker" aria-label="Matching tools"></select>
+          <div id="results"></div>
+        </section>
+        <section class="panel detail" id="detail" aria-label="Tool details"></section>
+      </div>
+    </section>
+    <section id="compare" aria-label="Compare fields" hidden>
+      <div class="toolbar">
+        <label>UEF collection<select id="compare-collection"></select></label>
+        <label>Sends<select id="from"></select></label>
+        <label>Accepts<select id="to"></select></label>
+        <button type="button" id="swap">Swap tools</button>
+      </div>
+      <div class="panel detail" id="comparison"></div>
+    </section>
+    <section id="fields" aria-label="UEF fields" hidden>
+      <div class="toolbar">
+        <label class="search">Search fields<input type="search" id="field-search" placeholder="Field name or type"></label>
+        <label>UEF collection<select id="field-collection"></select></label>
+        <div id="download"></div>
+      </div>
+      <div class="panel detail">
+        <h2 id="field-count" aria-live="polite"></h2>
+        <p>Field names follow UEF 2.0. A blank listing means no tool has described that field here yet.</p>
+        <div id="field-list"></div>
+      </div>
+    </section>
+    <footer>
+      <span id="coverage"></span>
+      <p>Listings and community contributions are free. Provider fees and API terms may apply. A listing grants no account access.</p>
+      <p>Names and logos belong to their owners and identify the tools. Only the exact direction and collection marked <strong>Verified native</strong> have passed partner review.</p>
+    </footer>
+  </main>
+  <dialog id="submit" aria-labelledby="submit-title">
+    <div class="row">
+      <h2 id="submit-title">List a tool for free</h2>
+      <button type="button" id="close" class="right">Close</button>
+    </div>
+    <p>Anyone can propose a listing or improve a mapping. No partner membership is required.</p>
+    <div class="row section">
+      <span id="request-logo"></span>
+      <label>Tool<select id="request-tool"></select></label>
+      <label id="request-scope">Direction and collection<select id="request-operation"></select></label>
+    </div>
+    <h3>Community listing</h3>
+    <p>Describe what the tool sends or accepts. Share public docs and an optional link to the official logo and brand guidelines.</p>
+    <div class="row" id="community-actions"></div>
+    <h3>Native partner program</h3>
+    <p>Represent the provider? Prepare a request for Soundcheck to review your identity, data flow, permissions and support plan.</p>
+    <div class="row" id="partner-actions"></div>
+    <p class="notice">Review your draft before sending it. Leave out credentials, private URLs and customer records. Nothing is sent automatically.</p>
+  </dialog>
+  <script type="application/json" id="data">CATALOG_DATA</script>
+  <script type="module">/* MODULE */</script>
+</body>
+</html>

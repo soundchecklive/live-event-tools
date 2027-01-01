@@ -25,7 +25,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - name: Keep publisher decisions separate from fork submissions
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- marketplace/curation.json marketplace/brands; then
+            echo "::error::Suggest logos and maintainer changes in issues. Soundcheck publishes reviewed records separately."
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0

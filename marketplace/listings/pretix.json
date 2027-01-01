@@ -1,0 +1,24 @@
+{
+  "format": "uef-listing/v1",
+  "id": "pretix",
+  "name": "pretix",
+  "homepage": "https://pretix.eu/",
+  "auth": "api_key",
+  "scope": "Ticketed events. Choose a language for the name and location. A stable ID also needs the organizer, so a slug alone is insufficient.",
+  "inputs": [],
+  "outputs": [
+    {
+      "collection": "events",
+      "docs": "https://docs.pretix.eu/dev/api/resources/events.html",
+      "fields": {
+        "title": "name",
+        "start_time": "date_from",
+        "end_time": "date_to",
+        "timezone": "timezone",
+        "location": "location",
+        "latitude": "geo_lat",
+        "longitude": "geo_lon"
+      }
+    }
+  ]
+}

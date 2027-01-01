@@ -12,6 +12,14 @@ Thank you for contributing to Soundcheck Live Event Tools!
    ```
 4. Create a feature branch from `main`.
 
+## Provider listings and mappings
+
+To add a tool or improve its inputs or outputs, follow the [marketplace guide](marketplace/README.md). Use the existing tool ID for improvements. Contribute one JSON file, public documentation and invented examples. Keep credentials, customer data, executable code and claims of approval out of listings.
+
+Listings and contributions are free. Use [the issue forms](https://github.com/soundchecklive/live-event-tools/issues/new/choose) to suggest a brand correction, volunteer to maintain a mapping or arrange a handoff. Include public brand guidelines if you have them. Leave artwork and `marketplace/curation.json` to the publisher.
+
+If you represent the provider and want a verified native integration, contact the [partner team](https://docs.soundchecklive.io/developers/partners). Community improvements can proceed while a provider applies.
+
 ## Checks Before Opening a Pull Request
 
 ```bash

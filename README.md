@@ -54,6 +54,14 @@ soundcheck directory cities
 soundcheck directory venues --city austin--tx--us
 ```
 
+## Integration marketplace preview
+
+Use the [UEF marketplace](marketplace/README.md) to find tools that send or accept a particular field. Compare the output of one tool with the input of another, or download a listing to propose a change. The examples describe public APIs and file formats. Listing a tool grants no access to an account.
+
+From a checkout, run `npm ci`, `npm run build` and `npm run marketplace:build`. Open `dist/uef-marketplace.html` in a browser or read `dist/uef-marketplace.json` in your own tool. The viewer works offline.
+
+**Listings are free.** Anyone can [suggest a tool or logo](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml), [contribute a mapping](marketplace/README.md#contribute-a-listing) or [volunteer to maintain it](https://github.com/soundchecklive/live-event-tools/issues/new?template=maintainer.yml). Providers can [request a verified native integration](https://docs.soundchecklive.io/developers/partners) through the partner program. Review applies to the specific data direction and collection. A logo identifies a tool and carries no endorsement.
+
 ## Development
 
 Requires Node `>=20.0.0` (`.nvmrc` pins `24.23.0` for local development) and npm.
