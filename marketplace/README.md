@@ -1,14 +1,14 @@
 # UEF integration marketplace
 
-Find a tool by the data it can send or accept. To compare a calendar with a ticketing tool, look at the ticketing tool's **outputs** and the calendar's **inputs**. Both use the same field names from [UEF 2.0](https://docs.soundchecklive.io/features/imports/universal-event-format).
+[Open the marketplace](https://soundchecklive.github.io/live-event-tools/) or [get the JSON catalog](https://soundchecklive.github.io/live-event-tools/uef-marketplace.json). To compare a calendar with a ticketing tool, look at the ticketing tool's **outputs** and the calendar's **inputs**. Both use the same field names from [UEF 2.0](https://docs.soundchecklive.io/features/imports/universal-event-format).
 
 **Listing a tool is free.** Anyone can submit a mapping or keep one up to date. You do not need a partnership, a logo or a paid Soundcheck plan. A provider may charge for its own API, and individual products can have plan or permission requirements.
 
-This repository contains an offline preview. You can explore it without a login, an API key or a running service. The starter listings describe selected fields from public documentation. Their names and logos identify the tools. A listing grants no account access.
+The catalog needs no login or API key. The starter listings describe selected fields from public documentation. Their names and logos identify the tools. A listing grants no account access.
 
 ## Open the catalog
 
-Use Node.js 20 or later. Run these commands from the repository root.
+Try [Luma → Google Calendar](https://soundchecklive.github.io/live-event-tools/#compare?collection=events&from=luma&to=google_calendar) in your browser. To build an offline copy, use Node.js 20 or later and run these commands from the repository root.
 
 ```bash
 npm ci
@@ -23,6 +23,10 @@ npm run marketplace:build
 For example, [Luma](listings/luma.json) sends a title as `name`. [Google Calendar](listings/google_calendar.json) accepts a title as `summary`. They share `events[].title`. A location string can also match, but it cannot supply Soundcheck's separate `venue_ref` on its own. A gap can mean an incomplete listing. Check the linked sources before deciding that a provider lacks a feature.
 
 **API reference** and **File format** describe selected fields. **Sample tested** means the output matched its fixtures and passed the UEF checker. It says nothing about the opposite direction. A shared field still needs compatible values, time zones, permissions, identifiers and error handling. Check Soundcheck's [integrations guide](https://docs.soundchecklive.io/integrations) for available product connections.
+
+## Publishing
+
+After the checks on `main` pass, the [CI workflow](https://github.com/soundchecklive/live-event-tools/blob/main/.github/workflows/ci.yml) publishes the tested HTML as `index.html` and the catalog as `uef-marketplace.json` on GitHub Pages. Pull requests stage the same two files for testing. Only the deployment job on a push to `main` can publish them. For a correction or withdrawal, update the source on `main` through a reviewed pull request and check the live page and JSON after deployment.
 
 ## Choose a path
 

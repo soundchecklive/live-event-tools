@@ -4,7 +4,7 @@
 
 A single UEF 2.0 document carries clients, venues, stages, acts, guests, hotels, vehicles, projects, gigs (with days, run of show, shifts, crew, gear, and ledger lines), team members, inventory, songs, setlists, and leads — with cross-collection refs, civil-date rules, and closed object validation.
 
-See the [full UEF specification](https://docs.soundchecklive.io/features/imports/universal-event-format).
+See the [full UEF specification](https://docs.soundchecklive.io/features/imports/universal-event-format) or [browse the UEF integration marketplace](https://soundchecklive.github.io/live-event-tools/) to compare the fields different tools send and accept.
 
 ## Install
 

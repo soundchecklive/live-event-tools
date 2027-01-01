@@ -59,3 +59,32 @@ jobs:
 
       - name: Smoke test CLI binary
         run: node packages/cli/dist/bin/soundchecklive-cli.js --help > /dev/null
+
+      - name: Stage the public marketplace
+        run: |
+          mkdir "$RUNNER_TEMP/marketplace"
+          install -m 0644 dist/uef-marketplace.html "$RUNNER_TEMP/marketplace/index.html"
+          install -m 0644 dist/uef-marketplace.json "$RUNNER_TEMP/marketplace/uef-marketplace.json"
+
+      - name: Upload the tested site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/marketplace
+
+  deploy:
+    name: Publish UEF marketplace
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
