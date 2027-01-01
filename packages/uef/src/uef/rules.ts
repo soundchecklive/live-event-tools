@@ -220,6 +220,13 @@ export function uefDecimalProblem(
     : undefined;
 }
 
+// Match the importer's seat identity before deduplication can discard a linked bill.
+export function uefCrewContactKeys(person: JsonObject): string[] {
+  const email = typeof person.email === 'string' ? person.email.trim().toLowerCase() : '';
+  const phone = typeof person.phone_number === 'string' ? person.phone_number.trim() : '';
+  return [...(email ? [`email:${email}`] : []), ...(phone ? [`phone:${phone}`] : [])];
+}
+
 export function uefBookingPayableProblems(event: JsonObject, path: string): UefRuleProblem[] {
   const problems: UefRuleProblem[] = [];
   const text = (value: RawJson) =>
@@ -248,14 +255,14 @@ export function uefBookingPayableProblems(event: JsonObject, path: string): UefR
     const people = rows(shift.crew);
     const id = text(shift.external_id);
     const currency = text(shift.currency)?.toUpperCase();
-    const emails = new Map<string, number>();
+    const contacts = new Map<string, number>();
     for (const person of people) {
-      const email = text(person.email)?.toLowerCase();
-      if (email) emails.set(email, (emails.get(email) ?? 0) + 1);
+      for (const key of uefCrewContactKeys(person)) {
+        contacts.set(key, (contacts.get(key) ?? 0) + 1);
+      }
     }
     people.forEach((person, j) => {
       const field = `${path}.shifts[${i}].crew[${j}].payables`;
-      const email = text(person.email)?.toLowerCase();
       const parts = rows(person.payables);
       if (
         person.payables !== undefined &&
@@ -263,14 +270,14 @@ export function uefBookingPayableProblems(event: JsonObject, path: string): UefR
           text(person.status)?.toUpperCase() !== 'BOOKED' ||
           !id ||
           ids.get(id) !== 1 ||
-          !email ||
-          emails.get(email) !== 1 ||
+          !text(person.email) ||
+          uefCrewContactKeys(person).some((key) => contacts.get(key) !== 1) ||
           !currency)
       ) {
         problems.push({
           path: field,
           message:
-            'Linked pay requires a distinct BOOKED crew email, shift external_id and currency.',
+            'Linked pay requires a BOOKED crew email, unique email and phone on the shift, a distinct shift external_id and currency.',
         });
       }
       const seen = new Set<string>();
@@ -280,12 +287,13 @@ export function uefBookingPayableProblems(event: JsonObject, path: string): UefR
         const line = ref ? lines.get(ref) : undefined;
         const component = text(part.component);
         const sequence = part.sequence;
+        // A paid allowance and a later top-up share a component, but never a ledger reference.
         const key = component === 'SUPPLEMENT' ? `SUPPLEMENT:${String(sequence)}` : component;
         if (
           !key ||
           !component ||
           !['FEE', 'SUPPLEMENT', 'PER_DIEM'].includes(component) ||
-          seen.has(key) ||
+          (component !== 'PER_DIEM' && seen.has(key)) ||
           (component === 'SUPPLEMENT'
             ? typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 1
             : sequence !== undefined)
@@ -293,7 +301,7 @@ export function uefBookingPayableProblems(event: JsonObject, path: string): UefR
           problems.push({
             path: at,
             message:
-              'Use one FEE, one PER_DIEM and a distinct positive sequence for each SUPPLEMENT.',
+              'Use at most one FEE. Give each SUPPLEMENT a distinct positive sequence. Omit sequence for FEE and PER_DIEM.',
           });
         } else {
           seen.add(key);
@@ -311,24 +319,19 @@ export function uefBookingPayableProblems(event: JsonObject, path: string): UefR
           });
         } else if (
           text(line.notes) ||
-          !currency ||
-          text(line.currency)?.toUpperCase() !== currency
+          !text(line.currency) ||
+          (component !== 'PER_DIEM' && text(line.currency)?.toUpperCase() !== currency)
         ) {
           problems.push({
             path: at,
-            message: 'The booking payable must state the shift currency and have no custom notes.',
+            message:
+              'State the bill currency and omit custom notes. Fees and supplements must use the shift currency.',
           });
         } else {
           linked.add(ref);
         }
       });
       if (!seen.has('FEE')) {
-        if (parts.some((part) => text(part.component) === 'SUPPLEMENT')) {
-          problems.push({
-            path: field,
-            message: 'A supplement must be linked with its original fee.',
-          });
-        }
         unlinked.add(`Crew offer payout - ${text(shift.title) ?? ''}`);
       }
     });

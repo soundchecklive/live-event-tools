@@ -54,7 +54,8 @@ Validation runs locally. An importer still needs to check permissions, existing 
 - A booked stage must belong to the event’s referenced venue. Give each stage a distinct name and reference within its venue. An exact reference takes priority. A stage without a reference can be selected by name, ignoring case.
 - Key times fall within the event’s dates, use `HH:MM`, and have notes of at most 500 characters. Set `past_midnight` only for times before noon. Each event can have up to 200 key times.
 - Cues and segments use 24-hour clocks. Use the listed timing modes and playback sources. A maximum duration must be at least the stated duration.
-- Ledger identifiers starting with `uef:occurrence:` are reserved. Preserve exported crew `payables` links to the event’s ledger, including the original fee for a numbered supplement.
+- Ledger identifiers starting with `uef:occurrence:` are reserved. Keep each exported crew `payables` link with its own ledger line. A linked booking needs an email. Neither that email nor the optional phone number may identify another person on the shift.
+- Fees and numbered supplements use the shift currency. Keep a live supplement even if its original fee was voided. Preserve each per-diem bill and top-up separately with its own ledger reference and currency.
 - A member’s optional `assessments_withheld` flag can preserve the sender’s decision to withhold assessments.
 - Check every shift’s fee type and daily calls, even when all seats are filled. Use a supported event status or recognized alias. Map unknown statuses before submitting a document.
 
