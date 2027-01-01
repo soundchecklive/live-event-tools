@@ -62,6 +62,18 @@ Run `npm run test:marketplace` after changes. Check both directions in the viewe
 
 ## Contribute a listing
 
+### Build a listing in your browser
+
+1. Open [Build a listing](https://soundchecklive.github.io/live-event-tools/#build) for a new product. For a correction, find the tool and choose **Edit mapping**. The editor keeps its ID, product name and website. Use the [listing form](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml) for a brand change.
+2. Choose **Sends to UEF** or **Accepts from UEF**, select a collection and link the provider's public reference. Enter the provider field and start typing the UEF name. For example, map `address.street` to `address` in Venues. Use **Add field** for another pair or **Add mapping** for another collection or direction.
+3. For a timed event output, try **Add timed event fields**. Check the suggested provider paths against the actual API. Open **Test event mapping** and choose **Create example cases** to try the mapping with invented records. Edit these JSON cases to describe real differences in the format. Use [Luma's listing](https://soundchecklive.github.io/live-event-tools/#build?tool=luma) to see a fallback path and expected refusals.
+4. Check **Review draft**. Follow **Go to field** to correct the first problem. The editor uses the same checks as the CLI and shows changes to existing mappings. **Download listing** saves the proposal. **Download UEF sample** saves just the accepted example events for a tested output.
+5. Put the listing in [marketplace/listings](listings) using its downloaded filename. Run the checks below and open a pull request with only that file. You can also [suggest a change in an issue](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml) and link the public documentation.
+
+Edits stay in the current browser tab. Download a valid draft before closing the tab, then use **Open JSON** to resume. The viewer makes no network requests for your draft. Never include private URLs, credentials or customer records. No edit changes the published catalog, opens an account connection or grants partner status.
+
+### Edit the JSON directly
+
 1. Search the catalog. For an existing tool, edit its file in [listings](listings) and keep its ID. Otherwise copy a similar listing to `marketplace/listings/<id>.json`. Use lowercase letters, digits and underscores, starting with a letter.
 2. Describe one direction at a time, from the listed tool's perspective. An input receives data. An output supplies data. Leave the other array empty if it is outside the proposal. Include public HTTPS docs and note limits in `scope`.
 3. Choose a UEF collection and map **UEF field → provider field** on both sides. Omit the collection prefix from each key. For example, `days[].run_of_show[].name` is relative to `events[]`. Dots separate object properties and `[]` describes an array. A mapping describes the correspondence even when conversion is necessary.
@@ -94,6 +106,8 @@ A minimal output-only proposal for a fictional tool looks like this.
 npm run marketplace:check -- marketplace/listings/luma.json
 npm run test:marketplace
 ```
+
+To test changes to the viewer, run `npm run test:marketplace:browser` after the build. The tests open the generated file in an offline browser context. Install Chrome or set `CHROME_BIN` to a local Chromium executable.
 
 ## Test an event output
 

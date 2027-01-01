@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from 'node:util';
 import { Temporal } from 'temporal-polyfill';
 import { z } from 'zod';
 import { isUefIanaTimeZone, UEF_SCHEMA_VERSION, validateUef } from '@soundchecklive/uef';
@@ -8,7 +7,7 @@ export const sourceField = z.string().max(128).regex(/^[A-Za-z_][\w-]*(?:\[\])?(
   .refine(path => path.replaceAll('[]', '').split('.').every(key => !forbidden.test(key)));
 const field = sourceField.refine(path => !path.includes('[]'));
 export const locationPaths = z.tuple([field, field]).refine(([first, second]) => first !== second);
-const fields = z.strictObject({
+export const timedFields = z.strictObject({
   external_id: field,
   title: field,
   start_time: field,
@@ -20,7 +19,7 @@ const fields = z.strictObject({
 const record = z.record(z.string(), z.unknown());
 const proposal = z.strictObject({
   id: z.string(),
-  fields,
+  fields: timedFields,
   cases: z.array(z.union([
     z.strictObject({ input: record, expected: record }),
     z.strictObject({ input: record, refused: z.string().min(1) }),
@@ -120,6 +119,16 @@ function checkSample(row, paths, prefix = '') {
   }
 }
 
+// The profile produces either one refused field or a flat event of scalar values.
+// Compare the complete key set as well as each value, independent of JSON key order.
+function matchesOutcome(actual, expected) {
+  if (actual.refused) return actual.refused === expected.refused;
+  const event = expected.expected;
+  const entries = Object.entries(actual.expected);
+  return event && entries.length === Object.keys(event).length &&
+    entries.every(([key, value]) => Object.hasOwn(event, key) && event[key] === value);
+}
+
 export function checkMapping(input) {
   const parsed = proposal.safeParse(input);
   if (!parsed.success) {
@@ -135,7 +144,7 @@ export function checkMapping(input) {
   for (const [i, { input: row, ...outcome }] of mapping.cases.entries()) {
     checkSample(row, paths.flat());
     const result = convert(mapping, row);
-    if (!isDeepStrictEqual(result, outcome)) throw new Error('Case ' + (i + 1) + ' differs from its expected outcome');
+    if (!matchesOutcome(result, outcome)) throw new Error('Case ' + (i + 1) + ' differs from its expected outcome');
     if (result.refused) {
       coverage.add('refused');
       continue;

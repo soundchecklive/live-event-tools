@@ -1,3 +1,6 @@
+import { $, address, button, download, element, link, save, select } from './controls.mjs';
+import { createBuilder } from './builder.mjs';
+
 const sides = { outputs: 'Sends', inputs: 'Accepts' };
 const auth = { api_key: 'API key', oauth2: 'OAuth 2.0', file_export: 'UEF file' };
 const pathLabel = path => Array.isArray(path) ? path.join(' or ') : path;
@@ -92,31 +95,12 @@ export function taxonomy({ fields, listings }, collection, query) {
 
 function start(data) {
   const { listings, labels, version } = data;
-  const $ = id => document.getElementById(id);
   const tools = listings.map(l => l.tool).sort((a, b) => a.name.localeCompare(b.name));
   const find = id => tools.find(t => t.id === id);
   const entryFor = tool => listings.find(entry => entry.tool.id === tool.id);
   const collections = Object.keys(labels).sort((a, b) => labels[a].localeCompare(labels[b]));
   const listed = collections.filter(c => tools.some(t => [...t.inputs, ...t.outputs].some(r => r.collection === c)));
   const choices = ids => ids.map(id => [id, labels[id] + ' (' + id + ')']);
-  const select = (element, options, preferred) => {
-    element.replaceChildren(...options.map(([id, title]) => new Option(title, id)));
-    if (options.some(([id]) => id === preferred)) element.value = preferred;
-    element.disabled = !options.length;
-  };
-  const element = (tag, text, className) => {
-    const node = document.createElement(tag);
-    if (text != null) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-  const link = (text, url) => {
-    const node = element('a', text);
-    node.href = url;
-    node.target = '_blank';
-    node.rel = 'noopener';
-    return node;
-  };
   const mark = tool => {
     const box = element('span', null, 'mark');
     box.setAttribute('aria-hidden', 'true');
@@ -141,21 +125,6 @@ function start(data) {
     return identity;
   };
   if (find('soundcheck')) document.querySelector('.brand').prepend(mark(find('soundcheck')));
-  const button = (text, action) => {
-    const control = element('button', text);
-    control.type = 'button';
-    control.onclick = action;
-    return control;
-  };
-  const save = (label, text, name, type) => button(label, () => {
-    const url = URL.createObjectURL(new Blob([text], { type }));
-    const anchor = element('a');
-    anchor.href = url;
-    anchor.download = name;
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  const download = (label, data, name) => save(label, JSON.stringify(data, null, 2) + '\n', name + '.json', 'application/json');
   const table = (name, headers, rows) => {
     const node = element('table');
     node.setAttribute('aria-label', name);
@@ -190,9 +159,6 @@ function start(data) {
   let selected = params.get('tool') ?? 'luma';
   let selectedCapability = params.get('capability');
   const operationOption = o => [operationKey(o), sides[o.side] + ' ' + labels[o.collection].toLowerCase()];
-  const address = (page, values) => {
-    history.replaceState(null, '', '#' + page + '?' + new URLSearchParams(values));
-  };
   const summary = (tool, side) => tool[side].map(r => labels[r.collection]).join(', ') || 'None listed';
 
   function renderDetail(tool, operations) {
@@ -228,7 +194,7 @@ function start(data) {
     actions.append(button('Compare fields', () => {
       showComparison(op.collection, out ? tool.id : undefined, out ? undefined : tool.id);
       $('compare-link').focus();
-    }), download('Download listing', tool, tool.id));
+    }), button('Edit mapping', () => openBuilder(tool, operationKey(op))), download('Download listing', tool, tool.id));
     const { example, maintainer } = entry;
     if (op.sample && example) actions.append(download('Download UEF sample', example, tool.id + '-example'));
     detail.replaceChildren(heading, element('p', tool.scope), fields,
@@ -296,7 +262,7 @@ function start(data) {
   }
 
   function showPage(page) {
-    for (const id of ['browse', 'compare', 'fields']) {
+    for (const id of ['browse', 'compare', 'fields', 'build']) {
       $(id).hidden = page !== id;
       $(id + '-link').setAttribute('aria-current', page === id ? 'page' : 'false');
     }
@@ -383,6 +349,12 @@ function start(data) {
       element('p', 'These are field matches only. Check required values, data types, time zones and permissions before connecting tools.', 'note'), docs);
   }
 
+  const openBuilder = createBuilder({ tools, fields: data.fields, collections: choices(collections), mark, showPage });
+  $('build-link').onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openBuilder();
+  };
   select($('collection'), [['', 'All collections'], ...choices(collections)]);
   select($('field-collection'), [['', 'All collections'], ...choices(collections)], params.get('collection') ?? 'events');
   $('field-search').value = params.get('query') ?? '';
@@ -411,7 +383,10 @@ function start(data) {
     $('request-logo').replaceChildren(...(tool ? [mark(tool)] : []));
     const op = options.find(o => operationKey(o) === picker.value);
     const community = $('community-actions');
-    community.replaceChildren(link(tool ? 'Update listing or logo' : 'Propose a listing', communityIssue(tool, op)),
+    community.replaceChildren(button(tool ? 'Edit mapping' : 'Build a listing', () => {
+      $('submit').close();
+      openBuilder(tool ?? null, op && operationKey(op));
+    }), link(tool ? 'Update listing or logo' : 'Propose a listing', communityIssue(tool, op)),
       link('Contribution guide', repository + '/blob/main/marketplace/README.md'));
     if (tool) community.append(link('Maintain or hand off', communityIssue(tool, op, true)));
     const { text, href } = partnerRequest(tool, op);
@@ -445,7 +420,9 @@ function start(data) {
   $('from').onchange = () => showComparison($('compare-collection').value, $('from').value, $('to').value);
   $('to').onchange = $('from').onchange;
   $('swap').onclick = () => showComparison($('compare-collection').value, $('to').value, $('from').value);
-  if (route[0] === 'fields') {
+  if (route[0] === 'build') {
+    openBuilder(find(params.get('tool')), params.get('capability'));
+  } else if (route[0] === 'fields') {
     showPage('fields');
     renderFields();
   } else if (route[0] === 'compare') showComparison(params.get('collection'), params.get('from'), params.get('to'));

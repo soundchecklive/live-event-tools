@@ -31,6 +31,7 @@
       <a href="#browse" id="browse-link">Browse tools</a>
       <a href="#compare" id="compare-link">Compare fields</a>
       <a href="#fields" id="fields-link">UEF fields</a>
+      <a href="#build" id="build-link">Build a listing</a>
     </nav>
     <noscript>Enable JavaScript to browse the catalog or <a href="https://soundchecklive.github.io/live-event-tools/uef-marketplace.json">read the JSON catalog</a>.</noscript>
     <section id="browse" aria-label="Browse tools">
@@ -74,6 +75,91 @@
         <h2 id="field-count" aria-live="polite"></h2>
         <p>Field names follow UEF 2.0. A blank listing means no tool has described that field here yet.</p>
         <div id="field-list"></div>
+      </div>
+    </section>
+    <section id="build" aria-label="Build a listing" hidden>
+      <div class="toolbar draft-tools">
+        <label>Start from<select id="draft-source"></select></label>
+        <input type="file" id="draft-file" accept=".json,application/json" aria-label="Open listing JSON" hidden>
+        <button id="draft-load" type="button">Open JSON</button>
+        <button id="draft-reset" type="button">Reset draft</button>
+        <button id="draft-review-link" type="button">Review draft</button>
+        <span id="draft-status" class="muted" role="status"></span>
+      </div>
+      <div class="draft-layout">
+        <div class="panel detail">
+          <div class="row">
+            <span id="draft-logo"></span>
+            <h2 id="draft-title">Tool details</h2>
+            <button type="button" class="right" id="draft-toggle" aria-controls="draft-meta" aria-expanded="true">Show details</button>
+          </div>
+          <p id="draft-identity"></p>
+          <div class="draft-grid" id="draft-meta">
+            <label>Product name<input id="draft-name" maxlength="80" placeholder="Stage Book" autocomplete="off"></label>
+            <label>Tool ID<input id="draft-id" maxlength="64" placeholder="stage_book" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+            <label>Website<input id="draft-homepage" type="url" maxlength="300" placeholder="https://example.org/" autocomplete="off"></label>
+            <label>Access method<select id="draft-auth">
+              <option value="">Select a method</option>
+              <option value="api_key">API key</option>
+              <option value="oauth2">OAuth 2.0</option>
+              <option value="file_export">File export</option>
+            </select></label>
+            <label class="full">Scope and limits<textarea id="draft-scope" rows="2" maxlength="220" placeholder="Which records does this tool exchange? What is excluded?"></textarea></label>
+          </div>
+          <div class="row notice">
+            <h2>Field mappings</h2>
+            <button id="draft-add" type="button">Add mapping</button>
+          </div>
+          <p>Use the tool’s point of view. Each direction and collection gets its own mapping.</p>
+          <div class="row section" id="draft-switcher">
+            <label>Editing<select id="draft-operation"></select></label>
+            <button id="draft-delete" type="button">Remove mapping</button>
+          </div>
+          <div class="draft-grid">
+            <label>Direction<select id="draft-side">
+              <option value="outputs">Sends to UEF</option>
+              <option value="inputs">Accepts from UEF</option>
+            </select></label>
+            <label>UEF collection<select id="draft-collection"></select></label>
+            <label class="full">Public API or file documentation<input id="draft-docs" type="url" maxlength="300" placeholder="https://example.org/docs/events" autocomplete="off"></label>
+          </div>
+          <p id="draft-help" class="note"></p>
+          <datalist id="draft-options"></datalist>
+          <div id="draft-pairs"></div>
+          <div class="row section">
+            <button type="button" id="draft-add-field">Add field</button>
+            <button type="button" id="draft-timed">Add timed event fields</button>
+          </div>
+          <details id="draft-samples">
+            <summary>Test event mapping</summary>
+            <p>Test an event output with invented records. Include an overnight show, a multi-day show, a missing time zone and a refusal.</p>
+            <div class="row section">
+              <button type="button" id="draft-example">Create example cases</button>
+              <button type="button" id="draft-clear-cases">Remove tests</button>
+            </div>
+            <p id="draft-sample-message" role="status"></p>
+            <label class="section" id="draft-case-label">Synthetic test cases (JSON)<textarea id="draft-cases" rows="9" spellcheck="false" autocomplete="off"></textarea></label>
+          </details>
+        </div>
+        <section class="panel detail draft-review" aria-labelledby="draft-review-title">
+          <h2 id="draft-review-title" tabindex="-1">Review draft</h2>
+          <p id="draft-count"></p>
+          <div id="draft-result" role="status" aria-live="polite"></div>
+          <button id="draft-fix" type="button">Go to field</button>
+          <div id="draft-files"></div>
+          <details id="draft-changes" hidden>
+            <summary>Review changes</summary>
+            <ul></ul>
+          </details>
+          <details id="draft-preview" hidden>
+            <summary>View listing JSON</summary>
+            <pre tabindex="0" id="draft-json"></pre>
+          </details>
+          <h3>Submit for review</h3>
+          <p>Download the JSON and propose just that file in <a href="https://github.com/soundchecklive/live-event-tools/tree/main/marketplace/listings" target="_blank" rel="noopener">marketplace/listings</a>. You can also <a href="https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml" target="_blank" rel="noopener">suggest a change on GitHub</a>.</p>
+          <p><a href="https://github.com/soundchecklive/live-event-tools/blob/main/marketplace/README.md#contribute-a-listing" target="_blank" rel="noopener">Contribution guide</a></p>
+          <p class="notice">Drafts stay in this tab until you download them. Leave out credentials and customer data. Only a reviewer can publish a listing.</p>
+        </section>
       </div>
     </section>
     <footer>

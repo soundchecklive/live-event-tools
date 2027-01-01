@@ -22,13 +22,16 @@
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces && npm run test:marketplace",
-    "test:marketplace": "node --test marketplace/marketplace.test.mjs marketplace/program.test.mjs && npm run marketplace:check && npm run marketplace:build && node --test marketplace/site.test.mjs",
+    "test:marketplace": "node --test marketplace/marketplace.test.mjs marketplace/program.test.mjs marketplace/draft.test.mjs && npm run marketplace:check && npm run marketplace:build && node --test marketplace/site.test.mjs",
+    "test:marketplace:browser": "node --test marketplace/browser.test.mjs",
     "marketplace:check": "node marketplace/cli.mjs check",
     "marketplace:preview": "node marketplace/cli.mjs preview",
     "marketplace:build": "node marketplace/build.mjs",
     "pack:check": "npm run pack:check --workspaces --if-present"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
     "temporal-polyfill": "^1.0.4",
     "zod": "^4.2.0"
   }

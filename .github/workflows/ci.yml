@@ -54,6 +54,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test offline marketplace contributions in Chrome
+        run: npm run test:marketplace:browser
+
       - name: Check the published shape of the UEF tarball
         run: npm run pack:check
 
