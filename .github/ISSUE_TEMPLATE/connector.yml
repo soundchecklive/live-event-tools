@@ -1,0 +1,52 @@
+name: List a tool or improve an integration
+description: Propose a tool, a data direction or a correction to a UEF mapping
+title: "[Marketplace] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue. Use invented examples and public documentation only.
+        For a native integration, [contact the partner team](https://docs.soundchecklive.io/developers/partners).
+  - type: dropdown
+    id: change
+    attributes:
+      label: What would you like to change?
+      options:
+        - List a tool
+        - Add an input or output to a listed tool
+        - Correct a field mapping or an example
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name and website
+      description: Include the listing ID if the tool is already listed.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What should someone be able to do?
+      description: Name the source and destination. Include a public API or file reference for each direction you propose.
+    validations:
+      required: true
+  - type: textarea
+    id: outputs
+    attributes:
+      label: Outputs from the tool
+      description: Which records and fields can the tool send? Give the corresponding UEF paths if known.
+      placeholder: "Calendar event summary maps to events[].title"
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs to the tool
+      description: Which records and fields can the tool accept? Mention any required values or conversions.
+      placeholder: "A new event needs a title, start time and timezone."
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Public submission
+      options:
+        - label: I described at least one direction and included no credentials, private URLs or customer data.
+          required: true

@@ -1,0 +1,35 @@
+{
+  "format": "uef-listing/v1",
+  "id": "google_calendar",
+  "name": "Google Calendar",
+  "homepage": "https://calendar.google.com/",
+  "auth": "oauth2",
+  "scope": "Timed calendar events. All-day dates and recurring series need separate handling. Calendar selection and consent happen outside the mapping.",
+  "inputs": [
+    {
+      "collection": "events",
+      "docs": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert",
+      "fields": {
+        "title": "summary",
+        "start_time": "start.dateTime",
+        "end_time": "end.dateTime",
+        "timezone": "start.timeZone",
+        "location": "location"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "collection": "events",
+      "docs": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+      "fields": {
+        "external_id": "id",
+        "title": "summary",
+        "start_time": "start.dateTime",
+        "end_time": "end.dateTime",
+        "timezone": "start.timeZone",
+        "location": "location"
+      }
+    }
+  ]
+}

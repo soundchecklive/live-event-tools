@@ -1,0 +1,33 @@
+{
+  "format": "uef-listing/v1",
+  "id": "hubspot",
+  "name": "HubSpot",
+  "homepage": "https://www.hubspot.com/",
+  "auth": "oauth2",
+  "scope": "Company records mapped to clients. Request the company properties you need. Contact records and deal stages are outside this example.",
+  "inputs": [
+    {
+      "collection": "clients",
+      "docs": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/guide",
+      "fields": {
+        "name": "properties.name",
+        "city": "properties.city",
+        "state": "properties.state",
+        "phone": "properties.phone"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "collection": "clients",
+      "docs": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/guide",
+      "fields": {
+        "external_id": "id",
+        "name": "properties.name",
+        "city": "properties.city",
+        "state": "properties.state",
+        "phone": "properties.phone"
+      }
+    }
+  ]
+}
