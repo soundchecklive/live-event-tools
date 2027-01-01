@@ -350,7 +350,8 @@
     "id": "filled-shift-bogus-fee-type",
     "title": "Fully crewed shift with an unknown fee_type",
     "accept": false,
-    "gaps": ["filled-shift-fields-unvalidated-and-dropped"],
+    "gaps": [],
+    "error_path": "events[0].shifts[0].fee_type",
     "document": {
       "schema_version": "2.0",
       "events": [
@@ -625,6 +626,1029 @@
         {
           "first_name": "Ann",
           "role": "Member"
+        }
+      ]
+    }
+  },
+  {
+    "id": "booking-components",
+    "title": "A fee and a numbered supplement reference distinct bills on the same gig",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Session",
+          "event_date": "2038-04-03",
+          "timezone": "America/Chicago",
+          "shifts": [
+            {
+              "external_id": "soundcheck:crew_offer:one",
+              "title": "Audio",
+              "seats": 1,
+              "currency": "USD",
+              "crew": [
+                {
+                  "status": "BOOKED",
+                  "email": "audio@example.test",
+                  "rate": 800,
+                  "payables": [
+                    {
+                      "component": "FEE",
+                      "ledger_ref": "soundcheck:ledger_item:one"
+                    },
+                    {
+                      "component": "SUPPLEMENT",
+                      "sequence": 1,
+                      "ledger_ref": "soundcheck:ledger_item:two"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "ledger_items": [
+            {
+              "external_id": "soundcheck:ledger_item:one",
+              "type": "PAYABLE",
+              "description": "Crew offer payout - Audio",
+              "amount": 800,
+              "currency": "USD"
+            },
+            {
+              "external_id": "soundcheck:ledger_item:two",
+              "type": "PAYABLE",
+              "description": "Additional pay",
+              "amount": 100,
+              "currency": "USD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "booking-dangling",
+    "title": "A supplement cannot point at a missing ledger item",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Session",
+          "event_date": "2038-04-03",
+          "timezone": "America/Chicago",
+          "shifts": [
+            {
+              "external_id": "soundcheck:crew_offer:one",
+              "title": "Audio",
+              "seats": 1,
+              "currency": "USD",
+              "crew": [
+                {
+                  "status": "BOOKED",
+                  "email": "audio@example.test",
+                  "rate": 800,
+                  "payables": [
+                    {
+                      "component": "FEE",
+                      "ledger_ref": "soundcheck:ledger_item:one"
+                    },
+                    {
+                      "component": "SUPPLEMENT",
+                      "sequence": 1,
+                      "ledger_ref": "soundcheck:ledger_item:two"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "ledger_items": [
+            {
+              "external_id": "soundcheck:ledger_item:one",
+              "type": "PAYABLE",
+              "description": "Crew offer payout - Audio",
+              "amount": 800,
+              "currency": "USD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "crew-withheld",
+    "title": "A restricted crew export carries its assessment omission marker",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "members": [
+        {
+          "email": "audio@example.test",
+          "first_name": "Rae",
+          "assessments_withheld": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-marker-absent",
+    "title": "Member with no assessment disclosure marker",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "members": [
+        {
+          "email": "crew@example.test",
+          "positions": [
+            {
+              "name": "Audio"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-marker-withheld",
+    "title": "A sender may withhold assessments",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "members": [
+        {
+          "email": "crew@example.test",
+          "positions": [
+            {
+              "name": "Audio"
+            }
+          ],
+          "assessments_withheld": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "member-marker-false",
+    "title": "A false assessment marker is valid",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "members": [
+        {
+          "email": "crew@example.test",
+          "positions": [
+            {
+              "name": "Audio"
+            }
+          ],
+          "assessments_withheld": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "version-known-fields",
+    "title": "Known fields under a newer minor version",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.9",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02"
+        }
+      ]
+    }
+  },
+  {
+    "id": "version-new-field",
+    "title": "A newer minor version does not admit unrecognized fields",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.9",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "future_optional_note": "x"
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-venue-stage",
+    "title": "A stage belongs to the referenced venue",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "venue_ref": "hall",
+          "stages": [
+            {
+              "stage_ref": "main"
+            }
+          ]
+        }
+      ],
+      "venues": [
+        {
+          "ref": "hall",
+          "name": "Hall",
+          "stages": [
+            {
+              "ref": "main",
+              "name": "Main stage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "unknown-stage",
+    "title": "Stage missing from the referenced venue",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].stages[0].stage_ref",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "venue_ref": "hall",
+          "stages": [
+            {
+              "stage_ref": "balcony"
+            }
+          ]
+        }
+      ],
+      "venues": [
+        {
+          "ref": "hall",
+          "name": "Hall",
+          "stages": [
+            {
+              "ref": "main",
+              "name": "Main stage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-stage",
+    "title": "Same stage booked twice on one event",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].stages[1].stage_ref",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "venue_ref": "hall",
+          "stages": [
+            {
+              "stage_ref": "main"
+            },
+            {
+              "stage_ref": "main"
+            }
+          ]
+        }
+      ],
+      "venues": [
+        {
+          "ref": "hall",
+          "name": "Hall",
+          "stages": [
+            {
+              "ref": "main",
+              "name": "Main stage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "no-stage-venue",
+    "title": "Booking a stage requires a venue reference",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].stages",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "stages": [
+            {
+              "stage_ref": "main"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "duplicate-stage-name",
+    "title": "Venue stage names must be distinct ignoring case",
+    "accept": false,
+    "gaps": [],
+    "error_path": "venues[0].stages[1].name",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02"
+        }
+      ],
+      "venues": [
+        {
+          "ref": "hall",
+          "name": "Hall",
+          "stages": [
+            {
+              "name": "Main"
+            },
+            {
+              "name": "main"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "unresolved-venue",
+    "title": "Missing venue reference",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "venue_ref": "missing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "department-by-name",
+    "title": "Department identified by name",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "department_ref": "Operations"
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-key-time",
+    "title": "Doors time on the event date",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "key_times": [
+            {
+              "kind": "doors",
+              "date": "2027-04-02",
+              "time": "18:30"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "key-time-out-of-span",
+    "title": "Key time after the last day",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].key_times[0].date",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "key_times": [
+            {
+              "kind": "doors",
+              "date": "2027-04-03",
+              "time": "18:30"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "key-time-wrong-clock",
+    "title": "Key times use a 24-hour clock",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].key_times[0].time",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "key_times": [
+            {
+              "kind": "doors",
+              "date": "2027-04-02",
+              "time": "6pm"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "key-time-past-noon",
+    "title": "An after-midnight clock must be before noon",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].key_times[0].time",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "key_times": [
+            {
+              "kind": "doors",
+              "date": "2027-04-02",
+              "time": "13:00",
+              "past_midnight": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "key-time-long-note",
+    "title": "Key time note exceeds 500 characters",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].key_times[0].note",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "key_times": [
+            {
+              "kind": "doors",
+              "date": "2027-04-02",
+              "time": "18:30",
+              "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-next-day-cue",
+    "title": "A cue starts on the next day",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "run_of_show": [
+                {
+                  "name": "Welcome",
+                  "start": "01:15",
+                  "days_later": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cue-clock-wrong",
+    "title": "Cue starts after 23:59",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "run_of_show": [
+                {
+                  "name": "Welcome",
+                  "start": "25:00"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cue-duration-inverted",
+    "title": "Maximum cue duration below the minimum",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].days[0].run_of_show[0].duration_max_minutes",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "run_of_show": [
+                {
+                  "name": "Welcome",
+                  "duration_minutes": 20,
+                  "duration_max_minutes": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cue-unknown-timing",
+    "title": "Unknown cue timing mode",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].days[0].run_of_show[0].timing_mode",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "run_of_show": [
+                {
+                  "name": "Welcome",
+                  "timing_mode": "mystery"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cue-unknown-playback",
+    "title": "Unknown cue playback source",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].days[0].run_of_show[0].playback_source",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "run_of_show": [
+                {
+                  "name": "Welcome",
+                  "playback_source": "mystery"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "segment-clock-wrong",
+    "title": "Segment starts after 23:59",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].days[0].segments[0].start",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "segments": [
+                {
+                  "name": "Entry",
+                  "start": "25:00"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "segment-extra-field",
+    "title": "Cue duration fields do not belong to segments",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "days": [
+            {
+              "date": "2027-04-02",
+              "segments": [
+                {
+                  "name": "Entry",
+                  "duration_minutes": 20,
+                  "duration_max_minutes": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ledger-valid",
+    "title": "A receivable can start unpaid",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "ledger_items": [
+            {
+              "type": "RECEIVABLE",
+              "description": "Deposit",
+              "amount": 500,
+              "currency": "USD",
+              "status": "UNPAID"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ledger-paid",
+    "title": "A receivable requires a payment to mark it paid",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "ledger_items": [
+            {
+              "type": "RECEIVABLE",
+              "description": "Deposit",
+              "amount": 500,
+              "currency": "USD",
+              "status": "PAID"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ledger-reserved-reference",
+    "title": "Reserved ledger occurrence identifier",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].ledger_items[0].external_id",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "ledger_items": [
+            {
+              "type": "RECEIVABLE",
+              "description": "Deposit",
+              "amount": 500,
+              "currency": "USD",
+              "external_id": "uef:occurrence:example"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-empty-bad-fee-type",
+    "title": "Unknown fee type on an open shift",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "fee_type": "mystery"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-filled-bad-fee-type",
+    "title": "Unknown fee type on a filled shift without a rate",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].shifts[0].fee_type",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "fee_type": "mystery",
+              "crew": [
+                {
+                  "email": "crew@example.test"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-day-wrong-clock",
+    "title": "Invalid start time on an individual shift day",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].shifts[0].days[0].call_start",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "days": [
+                {
+                  "date": "2027-04-02",
+                  "call_start": "noon"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-declined",
+    "title": "Declined crew cannot be imported as booked",
+    "accept": false,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "crew": [
+                {
+                  "email": "crew@example.test",
+                  "status": "DECLINED"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-booked",
+    "title": "Crew booked for a shift",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "crew": [
+                {
+                  "email": "crew@example.test",
+                  "status": "BOOKED"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "shift-booked-with-rate",
+    "title": "Crew booked at a fixed rate with dated calls",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "shifts": [
+            {
+              "title": "Audio",
+              "seats": 1,
+              "fee_type": "FIXED",
+              "call_start": "2027-04-02T12:30:00Z",
+              "call_end": "2027-04-02T17:30:00Z",
+              "crew": [
+                {
+                  "email": "crew@example.test",
+                  "status": "BOOKED",
+                  "rate": 275
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "created-gig-hold-alias",
+    "title": "Hold is a recognized status alias",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "status": "Hold"
+        }
+      ]
+    }
+  },
+  {
+    "id": "unknown-gig-status",
+    "title": "Unrecognized event status",
+    "accept": false,
+    "gaps": [],
+    "error_path": "events[0].status",
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "status": "Uncatalogued"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-document",
+    "title": "Multiple collections with resolved references",
+    "accept": true,
+    "gaps": [],
+    "document": {
+      "schema_version": "2.0",
+      "events": [
+        {
+          "title": "Harbor Night",
+          "event_date": "2027-04-02",
+          "venue_ref": "hall",
+          "client_ref": "acme",
+          "project_ref": "tour"
+        }
+      ],
+      "venues": [
+        {
+          "ref": "hall",
+          "name": "Hall",
+          "stages": [
+            {
+              "ref": "main",
+              "name": "Main stage"
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "ref": "acme",
+          "name": "Acme"
+        }
+      ],
+      "projects": [
+        {
+          "ref": "tour",
+          "name": "East"
+        }
+      ],
+      "members": [
+        {
+          "email": "crew@example.test"
         }
       ]
     }

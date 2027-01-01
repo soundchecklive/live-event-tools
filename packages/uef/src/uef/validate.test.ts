@@ -40,6 +40,156 @@ const errorAt = (path: string, message: string) =>
   expect.objectContaining({ path, message: expect.stringContaining(message), severity: 'error' });
 
 describe('validateUef', () => {
+  it('links one booking to one payable in its own event without comparing its rate to the bill', () => {
+    const ref = 'soundcheck:ledger_item:original';
+    const person = {
+      email: 'crew@example.test',
+      status: 'BOOKED',
+      payables: [{ ledger_ref: ref, component: 'FEE' }],
+      rate: 800,
+    };
+    const shift = {
+      title: 'Audio',
+      external_id: 'shift-1',
+      currency: 'USD',
+      seats: 1,
+      crew: [person],
+    };
+    const line = {
+      external_id: ref,
+      type: 'PAYABLE',
+      description: 'Crew offer payout - Audio',
+      amount: 1200,
+      currency: 'USD',
+      recorded_status: 'PAID',
+    };
+    const file = (crew: JsonObject[], items: JsonObject[]) =>
+      gig({ shifts: [{ ...shift, crew }], ledger_items: items });
+    expect(validateUef(file([person], [line])).errors).toEqual([]);
+    for (const items of [
+      [],
+      [line, line],
+      [{ ...line, type: 'RECEIVABLE' }],
+      [{ ...line, currency: 'CAD' }],
+      [{ ...line, currency: undefined }],
+      [{ ...line, notes: 'source=crew_offer;offer_id=foreign' }],
+    ]) {
+      expect(validateUef(file([person], items)).valid).toBe(false);
+    }
+    for (const crew of [
+      [person, { ...person, email: 'someone@example.test' }],
+      [{ ...person, status: 'PENDING' }],
+      [{ ...person, email: undefined }],
+      [{ ...person, payables: [{ ledger_ref: 'other', component: 'FEE' }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'SUPPLEMENT' }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'FEE', sequence: 2 }] }],
+      [{ ...person, payables: [{ ledger_ref: ref, component: 'TRAVEL' }] }],
+      [{ ...person, payables: [] }],
+      [{ email: person.email, rate: 300 }],
+      [{ email: person.email, status: person.status, rate: person.rate }],
+    ]) {
+      expect(validateUef(file(crew, [line])).valid).toBe(false);
+    }
+    const other = {
+      ...line,
+      description: 'Rental',
+      external_id: 'soundcheck:ledger_item:separate',
+    };
+    expect(validateUef(file([person], [line, other])).valid).toBe(true);
+    const supplemental = {
+      ...person,
+      payables: [
+        ...person.payables,
+        { ledger_ref: other.external_id, component: 'SUPPLEMENT', sequence: 1 },
+      ],
+    };
+    expect(validateUef(file([supplemental], [line, other])).errors).toEqual([]);
+  });
+
+  it('preserves distinct allowance bills, even in another currency, and live supplements after a fee is voided', () => {
+    const bill = (id: string, amount: number, currency: string) => ({
+      external_id: `soundcheck:ledger_item:${id}`,
+      type: 'PAYABLE',
+      description: id,
+      amount,
+      currency,
+    });
+    const first = bill('allowance', 80, 'EUR');
+    const extra = bill('top-up', 40, 'EUR');
+    const remaining = bill('supplement', 100, 'USD');
+    const allowance = { ledger_ref: first.external_id, component: 'PER_DIEM' };
+    const topUp = { ledger_ref: extra.external_id, component: 'PER_DIEM' };
+    const supplement = { ledger_ref: remaining.external_id, component: 'SUPPLEMENT', sequence: 2 };
+    const check = (payables: JsonObject[], items: JsonObject[]) =>
+      validateUef(
+        gig({
+          shifts: [
+            {
+              title: 'Audio',
+              external_id: 's1',
+              currency: 'USD',
+              seats: 1,
+              crew: [{ email: 'crew@example.test', status: 'BOOKED', payables }],
+            },
+          ],
+          ledger_items: items,
+        })
+      );
+    expect(check([allowance, topUp], [extra, first]).errors).toEqual([]);
+    expect(check([supplement], [remaining]).errors).toEqual([]);
+    expect(check([allowance, allowance], [first]).valid).toBe(false);
+    expect(check([{ ...allowance, sequence: 1 }], [first]).valid).toBe(false);
+    expect(check([allowance], [{ ...first, currency: undefined }]).valid).toBe(false);
+    expect(check([supplement], [{ ...remaining, currency: 'EUR' }]).valid).toBe(false);
+    expect(
+      check(
+        [supplement, { ...supplement, ledger_ref: first.external_id }],
+        [remaining, { ...first, currency: 'USD' }]
+      ).valid
+    ).toBe(false);
+  });
+
+  it('rejects linked crew that would collapse by phone or email in either order', () => {
+    const ref = 'soundcheck:ledger_item:fee';
+    const line = {
+      external_id: ref,
+      type: 'PAYABLE',
+      amount: 200,
+      currency: 'USD',
+      description: 'Crew',
+    };
+    const linked = {
+      status: 'BOOKED',
+      email: 'crew@example.test',
+      phone_number: '+12025550123',
+      payables: [{ ledger_ref: ref, component: 'FEE' }],
+    };
+    const other = {
+      status: 'BOOKED',
+      email: 'different@example.test',
+      phone_number: '+12025550124',
+    };
+    const check = (crew: JsonObject[]) =>
+      validateUef(
+        gig({
+          shifts: [{ title: 'Audio', external_id: 's1', currency: 'USD', seats: 2, crew }],
+          ledger_items: [line],
+        })
+      );
+    expect(check([linked, other]).errors).toEqual([]);
+    for (const conflict of [
+      { ...other, phone_number: ' +12025550123 ' },
+      { ...other, email: 'CREW@example.test' },
+    ]) {
+      for (const crew of [
+        [conflict, linked],
+        [linked, conflict],
+      ]) {
+        expect(check(crew).errors.some((issue) => issue.path.endsWith('.payables'))).toBe(true);
+      }
+    }
+  });
+
   it.each(['Confirmed', 'on-hold', 'Canceled'])(
     'accepts the booking word %s as a gig status',
     (status) => {

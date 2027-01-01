@@ -1,6 +1,6 @@
 {
   "name": "@soundchecklive/uef",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Universal Event Format (UEF 2.0) JSON Schema, standalone validator, examples, and conformance suite for live-event data interchange.",
   "license": "Apache-2.0",
   "type": "module",
@@ -37,13 +37,17 @@
   "files": [
     "dist",
     "conformance",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-standalone.mjs",
+    "prepack": "npm run build",
+    "pack:check": "node scripts/check-package.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

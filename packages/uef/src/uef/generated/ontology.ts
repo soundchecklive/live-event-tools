@@ -291,6 +291,10 @@ export const UEF_DOCUMENT_FIELDS: readonly UefDocumentField[] = [
     type: 'object',
   },
   {
+    path: 'members[].assessments_withheld',
+    type: 'boolean',
+  },
+  {
     path: 'members[].positions[].name',
     type: 'string',
   },
@@ -2593,6 +2597,20 @@ export const UEF_DOCUMENT_FIELDS: readonly UefDocumentField[] = [
     options: ['PENDING', 'BOOKED'],
   },
   {
+    path: 'events[].shifts[].crew[].payables[].ledger_ref',
+    type: 'string',
+    required: true,
+  },
+  {
+    path: 'events[].shifts[].crew[].payables[].component',
+    type: 'string',
+    required: true,
+  },
+  {
+    path: 'events[].shifts[].crew[].payables[].sequence',
+    type: 'number',
+  },
+  {
     path: 'events[].shifts[].crew[].rate',
     type: 'decimal',
   },
@@ -3882,6 +3900,10 @@ export const UEF_DOCUMENT_SCHEMA: JsonObject = {
             type: 'object',
             additionalProperties: true,
             description: 'Optional JSON map for arbitrary custom fields (employee ID, T-shirt size, etc.). Paste as JSON: {"employee_id":"E-123"}.',
+          },
+          assessments_withheld: {
+            type: 'boolean',
+            description: "Set by a workspace export when the person who exported may not see this member's notes, position ratings and position notes. Import then keeps the saved values wherever the file has none. Leave it out to let a blank clear them.",
           },
           positions: {
             type: 'array',
@@ -6745,6 +6767,32 @@ export const UEF_DOCUMENT_SCHEMA: JsonObject = {
                       status: {
                         type: 'string',
                         description: "PENDING or BOOKED. BOOKED is work the person already agreed to: they land accepted on a filled shift that is never sent. On an upcoming gig their unpaid crew payable is created the same way as for an offer accepted in the app. On a finished gig only a stated rate is recorded, as pay already made. PENDING lands them on a draft shift for someone to send. Blank is BOOKED when the gig is COMPLETED, SETTLED or ARCHIVED or its last day is before today in the gig's time zone, else PENDING. A re-import moves a person from PENDING to BOOKED only while the shift is an unsent import and they have not answered; it never moves anyone back to PENDING.",
+                      },
+                      payables: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            ledger_ref: {
+                              type: 'string',
+                              minLength: 1,
+                              pattern: '\\S',
+                              description: "For a BOOKED crew member in a Soundcheck export, the external_id of one PAYABLE in this event's ledger_items. Restore its payment state once. Each line belongs to one crew member on one shift.",
+                            },
+                            component: {
+                              type: 'string',
+                              minLength: 1,
+                              pattern: '\\S',
+                              description: 'FEE for the original crew fee, SUPPLEMENT for additional pay on that fee or PER_DIEM for a separate allowance.',
+                            },
+                            sequence: {
+                              type: 'number',
+                              description: 'The positive sequence number of a SUPPLEMENT. Omit for FEE and PER_DIEM.',
+                            },
+                          },
+                          additionalProperties: false,
+                          required: ['ledger_ref', 'component'],
+                        },
                       },
                       rate: {
                         type: 'number',

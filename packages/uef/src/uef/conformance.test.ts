@@ -15,6 +15,7 @@ const CorpusRowSchema = z.object({
   title: z.string(),
   accept: z.boolean(),
   gaps: z.array(z.string()),
+  error_path: z.string().optional(),
   document: z.custom<RawJson>(),
 });
 
@@ -24,10 +25,14 @@ const CORPUS_ROWS: CorpusRow[] = z
   .array(CorpusRowSchema)
   .parse(parseJsonText(readFileSync(CORPUS_PATH, 'utf8')));
 
-const validatorAccepts = (document: RawJson): boolean => validateUef(document).valid;
-
 describe('UEF 2.0 conformance corpus through check_import_file', () => {
   it.each(CORPUS_ROWS)('$id: $title', (row) => {
-    expect(validatorAccepts(row.document)).toBe(row.accept);
+    const result = validateUef(row.document);
+    expect(result.valid).toBe(row.accept);
+    if (row.error_path !== undefined) {
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({ path: row.error_path, severity: 'error' })
+      );
+    }
   });
 });

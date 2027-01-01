@@ -45,5 +45,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check the published shape of the UEF tarball
+        run: npm run pack:check
+
       - name: Smoke test CLI binary
         run: node packages/cli/dist/bin/soundchecklive-cli.js --help > /dev/null

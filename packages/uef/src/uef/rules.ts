@@ -1,7 +1,8 @@
 import { Temporal } from 'temporal-polyfill';
 import { z } from 'zod';
 
-import type { RawJson } from '../shared/parseBoundaryTypes.js';
+import type { JsonObject, RawJson } from '../shared/parseBoundaryTypes.js';
+import { isJsonObject } from '../shared/parseBoundary.js';
 import {
   UEF_OPTION_ALIASES,
   UEF_OPTION_ALIASES_ON_CREATE,
@@ -35,6 +36,11 @@ export const UEF_CURRENCY_PATTERN = /^[A-Z]{3}$/;
 export const UEF_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 export const UEF_CIVIL_DAY = z.string().date();
 export const UEF_MAX_AMOUNT = 1e10;
+export const UEF_LEDGER_OCCURRENCE_KEY_PREFIX = 'uef:occurrence:';
+
+export function isReservedLedgerReference(reference: string): boolean {
+  return reference.trim().startsWith(UEF_LEDGER_OCCURRENCE_KEY_PREFIX);
+}
 
 export const UEF_IMPORT_CHECKED_OPTION_PATHS: ReadonlySet<string> = new Set([
   'projects[].status',
@@ -212,6 +218,141 @@ export function uefDecimalProblem(
         message: 'must be a zero or positive amount with at most two decimal places',
       }
     : undefined;
+}
+
+// Match the importer's seat identity before deduplication can discard a linked bill.
+export function uefCrewContactKeys(person: JsonObject): string[] {
+  const email = typeof person.email === 'string' ? person.email.trim().toLowerCase() : '';
+  const phone = typeof person.phone_number === 'string' ? person.phone_number.trim() : '';
+  return [...(email ? [`email:${email}`] : []), ...(phone ? [`phone:${phone}`] : [])];
+}
+
+export function uefBookingPayableProblems(event: JsonObject, path: string): UefRuleProblem[] {
+  const problems: UefRuleProblem[] = [];
+  const text = (value: RawJson) =>
+    typeof value === 'string' ? value.trim() || undefined : undefined;
+  const rows = (value: RawJson) => (Array.isArray(value) ? value.filter(isJsonObject) : []);
+  const lines = new Map<string, JsonObject | null>();
+  rows(event.ledger_items).forEach((line, index) => {
+    if (text(line.notes)?.startsWith('source=crew_offer;')) {
+      problems.push({
+        path: `${path}.ledger_items[${index}].notes`,
+        message: 'Crew payout markers are reserved.',
+      });
+    }
+    const ref = text(line.external_id);
+    if (ref) lines.set(ref, lines.has(ref) ? null : line);
+  });
+  const linked = new Set<string>();
+  const unlinked = new Set<string>();
+  const shifts = rows(event.shifts);
+  const ids = new Map<string, number>();
+  for (const shift of shifts) {
+    const id = text(shift.external_id);
+    if (id) ids.set(id, (ids.get(id) ?? 0) + 1);
+  }
+  shifts.forEach((shift, i) => {
+    const people = rows(shift.crew);
+    const id = text(shift.external_id);
+    const currency = text(shift.currency)?.toUpperCase();
+    const contacts = new Map<string, number>();
+    for (const person of people) {
+      for (const key of uefCrewContactKeys(person)) {
+        contacts.set(key, (contacts.get(key) ?? 0) + 1);
+      }
+    }
+    people.forEach((person, j) => {
+      const field = `${path}.shifts[${i}].crew[${j}].payables`;
+      const parts = rows(person.payables);
+      if (
+        person.payables !== undefined &&
+        (!parts.length ||
+          text(person.status)?.toUpperCase() !== 'BOOKED' ||
+          !id ||
+          ids.get(id) !== 1 ||
+          !text(person.email) ||
+          uefCrewContactKeys(person).some((key) => contacts.get(key) !== 1) ||
+          !currency)
+      ) {
+        problems.push({
+          path: field,
+          message:
+            'Linked pay requires a BOOKED crew email, unique email and phone on the shift, a distinct shift external_id and currency.',
+        });
+      }
+      const seen = new Set<string>();
+      parts.forEach((part, k) => {
+        const at = `${field}[${k}]`;
+        const ref = text(part.ledger_ref);
+        const line = ref ? lines.get(ref) : undefined;
+        const component = text(part.component);
+        const sequence = part.sequence;
+        // A paid allowance and a later top-up share a component, but never a ledger reference.
+        const key = component === 'SUPPLEMENT' ? `SUPPLEMENT:${String(sequence)}` : component;
+        if (
+          !key ||
+          !component ||
+          !['FEE', 'SUPPLEMENT', 'PER_DIEM'].includes(component) ||
+          (component !== 'PER_DIEM' && seen.has(key)) ||
+          (component === 'SUPPLEMENT'
+            ? typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 1
+            : sequence !== undefined)
+        ) {
+          problems.push({
+            path: at,
+            message:
+              'Use at most one FEE. Give each SUPPLEMENT a distinct positive sequence. Omit sequence for FEE and PER_DIEM.',
+          });
+        } else {
+          seen.add(key);
+        }
+        if (
+          !ref ||
+          !/^soundcheck:ledger_item:\S+$/.test(ref) ||
+          !line ||
+          text(line.type)?.toUpperCase() !== 'PAYABLE' ||
+          linked.has(ref)
+        ) {
+          problems.push({
+            path: at,
+            message: 'Reference one unclaimed Soundcheck PAYABLE on this event.',
+          });
+        } else if (
+          text(line.notes) ||
+          !text(line.currency) ||
+          (component !== 'PER_DIEM' && text(line.currency)?.toUpperCase() !== currency)
+        ) {
+          problems.push({
+            path: at,
+            message:
+              'State the bill currency and omit custom notes. Fees and supplements must use the shift currency.',
+          });
+        } else {
+          linked.add(ref);
+        }
+      });
+      if (!seen.has('FEE')) {
+        unlinked.add(`Crew offer payout - ${text(shift.title) ?? ''}`);
+      }
+    });
+  });
+  for (const line of rows(event.ledger_items)) {
+    const ref = text(line.external_id);
+    if (
+      ref?.startsWith('soundcheck:ledger_item:') &&
+      !linked.has(ref) &&
+      text(line.type)?.toUpperCase() === 'PAYABLE' &&
+      unlinked.has(text(line.description) ?? '')
+    ) {
+      problems.push({
+        path: `${path}.ledger_items`,
+        message:
+          'Crew payouts could duplicate booked pay. Export the workspace again with booking payable references or review these payouts before importing.',
+      });
+      break;
+    }
+  }
+  return problems;
 }
 
 export function uefDuplicateRefProblems(
