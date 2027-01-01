@@ -16,6 +16,8 @@ const js = source('viewer.mjs').replaceAll('\r\n', '\n');
 const hash = createHash('sha256').update(js).digest('base64');
 const html = source('viewer.html')
   .replace('SCRIPT_HASH', hash)
+  .replace('CATALOG_VERSION', data.version)
+  .replace('CATALOG_ICON', () => data.listings.find(entry => entry.tool.id === 'soundcheck')?.brand?.logo ?? 'data:,')
   .replace('/* STYLE */', () => source('viewer.css'))
   .replace('/* MODULE */', () => js)
   .replace('CATALOG_DATA', () => JSON.stringify(data).replaceAll('<', '\\u003c'));

@@ -2,6 +2,8 @@
 
 Open-source schemas, CLIs, and reference catalogs for the live-event industry — maintained by [Soundcheck Live](https://soundchecklive.io) and licensed under [Apache-2.0](LICENSE).
 
+**[Open the UEF integration marketplace](https://soundchecklive.github.io/live-event-tools/)** to see what each tool sends and accepts, or [compare Luma with Google Calendar](https://soundchecklive.github.io/live-event-tools/#compare?collection=events&from=luma&to=google_calendar).
+
 ## Packages
 
 | Package | Description |
@@ -54,11 +56,11 @@ soundcheck directory cities
 soundcheck directory venues --city austin--tx--us
 ```
 
-## Integration marketplace preview
+## UEF integration marketplace
 
-Use the [UEF marketplace](marketplace/README.md) to find tools that send or accept a particular field. Compare the output of one tool with the input of another, or download a listing to propose a change. The examples describe public APIs and file formats. Listing a tool grants no access to an account.
+Use the [marketplace](https://soundchecklive.github.io/live-event-tools/) to find a tool by field or collection. [Explore UEF fields](https://soundchecklive.github.io/live-event-tools/#fields), compare one tool's output with another's input, or [download the JSON catalog](https://soundchecklive.github.io/live-event-tools/uef-marketplace.json). The catalog works without sign-in and grants no access to a provider account.
 
-From a checkout, run `npm ci`, `npm run build` and `npm run marketplace:build`. Open `dist/uef-marketplace.html` in a browser or read `dist/uef-marketplace.json` in your own tool. The viewer works offline.
+To work offline, follow the [local build instructions](marketplace/README.md#open-the-catalog).
 
 **Listings are free.** Anyone can [suggest a tool or logo](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml), [contribute a mapping](marketplace/README.md#contribute-a-listing) or [volunteer to maintain it](https://github.com/soundchecklive/live-event-tools/issues/new?template=maintainer.yml). Providers can [request a verified native integration](https://docs.soundchecklive.io/developers/partners) through the partner program. Review applies to the specific data direction and collection. A logo identifies a tool and carries no endorsement.
 
