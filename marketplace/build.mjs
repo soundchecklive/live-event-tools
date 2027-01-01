@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { UEF_DOCUMENT_COLLECTIONS, UEF_DOCUMENT_FIELDS, UEF_SCHEMA_VERSION } from '@soundchecklive/uef';
 import { marketplace, program } from './program.mjs';
 
@@ -12,7 +14,16 @@ const data = {
   program,
   listings: marketplace().map(({ tested, ...entry }) => ({ ...entry, example: tested?.example })),
 };
-const js = source('viewer.mjs').replaceAll('\r\n', '\n');
+// Include the CLI validator in the same offline file. Hash the final bytes, including notices.
+const notices = ['../NOTICE', '../LICENSE', ...['zod', 'temporal-polyfill', 'temporal-utils', 'temporal-spec']
+  .map(name => '../node_modules/' + name + '/LICENSE')].map(path => path + '\n' + source(path)).join('\n');
+const bundle = await build({
+  entryPoints: [fileURLToPath(new URL('viewer.mjs', import.meta.url))],
+  platform: 'browser', target: 'es2022', bundle: true, minify: true, write: false,
+  banner: { js: '/*!\n' + notices.replaceAll('*/', '* /') + '\n*/' },
+});
+const js = bundle.outputFiles[0].text.replaceAll('\r\n', '\n');
+if (/<\/script/i.test(js)) throw new Error('Unexpected closing script tag in marketplace bundle');
 const hash = createHash('sha256').update(js).digest('base64');
 const html = source('viewer.html')
   .replace('SCRIPT_HASH', hash)

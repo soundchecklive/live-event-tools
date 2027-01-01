@@ -161,3 +161,62 @@ dialog p { margin-bottom: 10px }
   nav { gap: 10px; font-size: 12px }
   .toolbar { grid-template-columns: minmax(0, 1fr) }
 }
+.draft-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(274px, 29%); gap: 20px; align-items: start }
+.draft-review { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto }
+#draft-review-link { display: none }
+#draft-changes ul { margin: 4px 0; padding-inline-start: 18px; font-size: 13px }
+#draft-changes li + li { margin-top: 6px }
+#build label { min-width: 0; max-width: 100% }
+#build select { min-width: 0 }
+#build input, #build textarea { width: 100% }
+#build textarea { resize: vertical; border: 1px solid var(--muted); border-radius: 8px; font: 400 14px/1.5 Inter, system-ui, sans-serif; color: inherit; background: var(--card); padding: 8px 12px }
+#build textarea::placeholder { color: var(--muted) }
+#build input[readonly] { background: var(--background); border-color: var(--border) }
+#draft-logo:empty { display: none }
+#draft-logo { display: flex }
+.draft-tools > label { flex: 0 1 288px }
+#draft-status { align-self: center; margin-left: auto; overflow-wrap: anywhere }
+#draft-status:empty { display: none }
+.draft-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 16px }
+#draft-switcher { align-items: end }
+#draft-switcher label { flex: 1 1 220px }
+.full { grid-column: 1 / -1 }
+.draft-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-top: 14px }
+.draft-pair .muted { align-self: end; padding-bottom: 9px; font-size: 16px }
+#build .draft-pair input, #build #draft-cases, #draft-json { font: 400 13px/1.5 ui-monospace, "Liberation Mono", monospace }
+#draft-files { display: grid; gap: 8px }
+#draft-files:empty { display: none }
+#draft-result { margin: 16px 0; padding: 12px; background: var(--background); border-radius: 8px; font-size: 14px }
+#draft-result.tested { font-weight: 600 }
+#build summary { font-weight: 600; cursor: pointer; color: var(--primary-text); padding: 8px 0 }
+#build details { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 12px }
+#draft-json { max-height: 280px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; padding: 12px; background: var(--background); border-radius: 8px }
+#draft-sample-message:empty { display: none }
+@media (max-width: 940px) {
+  .draft-layout { grid-template-columns: minmax(0, 1fr) }
+  .draft-review { position: static; max-height: none }
+  #draft-review-link { display: block }
+}
+@media (max-width: 760px) {
+  .toolbar.draft-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .toolbar.draft-tools button { grid-column: auto }
+  #draft-review-link { grid-column: 1 / -1 }
+  #draft-status { margin: 0; grid-column: 1 / -1 }
+  #build input, #build select, #build textarea, #build .draft-pair input { font-size: 16px }
+}
+@media (max-width: 600px) {
+  .draft-grid, .draft-pair { grid-template-columns: minmax(0, 1fr) }
+  .draft-pair { border-top: 1px solid var(--border); padding-top: 12px }
+  .draft-pair .muted { display: none }
+  .draft-pair button { justify-self: end; grid-row: 4 }
+  #build .row button { margin-left: 0 }
+  .draft-pair input { padding-inline: 10px }
+}
+@media (min-width: 601px) {
+  .draft-pair + .draft-pair label:not(.full) > span { display: none }
+  .draft-pair + .draft-pair { margin-top: 10px }
+}
+@media (max-width: 430px) {
+  nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px }
+  nav a { text-align: center }
+}
