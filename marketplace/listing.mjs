@@ -12,7 +12,9 @@ export const toolScope = text.max(220);
 export const url = z.url({ protocol: /^https$/ }).max(300).refine(value => {
   if (!URL.canParse(value)) return false;
   const link = new URL(value);
-  return !link.username && !link.password && !link.search && !link.hash;
+  return /^https:\/\/[^\s\\?#]+$/i.test(value) && !link.username && !link.password &&
+    link.hostname.includes('.') && !/^\d+(?:\.\d+){3}$/.test(link.hostname) &&
+    !/\.(?:localhost|local|internal)\.?$/i.test(link.hostname);
 });
 const capability = z.strictObject({
   collection: z.string(),

@@ -25,6 +25,9 @@ test('the shipped script matches the content policy and the page has no remote a
   const hash = createHash('sha256').update(script[1]).digest('base64');
   assert.ok(html.includes("script-src 'sha256-" + hash + "'"));
   assert.ok(html.includes("default-src 'none'; img-src data:;"));
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.deepEqual(policy.split('; ').filter(rule => rule.startsWith('connect-src ')),
+    ['connect-src https://api.soundchecklive.io/api/v1/public/uef/submissions']);
   assert.doesNotMatch(html, /<(?:script|img)\b[^>]*\bsrc=|<link rel="stylesheet"/);
   assert.match(html, /<link rel="icon" href="data:/);
 });

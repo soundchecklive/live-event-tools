@@ -109,6 +109,9 @@ for (const [reason, mutate, pattern] of [
   ['normalized catalog name', draft => draft.name = 'ＬUMA', /existing listings/],
   ['reserved provider path', (_, op) => op.pairs[0].path = 'data.access_token', /Omit credentials/],
   ['expression', (_, op) => op.pairs[0].path = 'event.getId()', /provider field/],
+  ['local docs', (_, op) => op.docs = 'https://localhost:8080', /public HTTPS/],
+  ['IP address', draft => draft.homepage = 'https://127.1/', /public HTTPS/],
+  ['private domain', draft => draft.homepage = 'https://stage.internal/', /public HTTPS/],
   ['missing docs', (_, op) => op.docs = '', /HTTPS/],
   ['partial website', draft => draft.homepage = 'https://', /product website/],
   ['query in website', draft => draft.homepage += '?foo=1', /HTTPS/],
@@ -156,6 +159,14 @@ test('the review summary separates inputs, outputs, field edits and loss of evid
   edit.outputs = [];
   assert.deepEqual(listingChanges(luma, edit), [
     'Sends events · Removed mapping', 'Sends events · Removed test cases',
-    'Accepts events · Changed title', 'Accepts events · Removed end_time', 'Accepts events · Added notes',
+    'Accepts events · Changed title from name to summary', 'Accepts events · Removed end_time (end_at)',
+    'Accepts events · Added notes (memo)',
   ]);
+});
+
+test('reordering example properties alone is not a change for review', () => {
+  const edit = structuredClone(luma);
+  const first = edit.outputs[0].sample.cases[0];
+  first.input = Object.fromEntries(Object.entries(first.input).reverse());
+  assert.deepEqual(listingChanges(luma, edit), []);
 });

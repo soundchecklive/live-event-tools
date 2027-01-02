@@ -1,4 +1,5 @@
 import './browser-config.mjs';
+import { createSubmission } from './submission.mjs';
 import { $, address, button, download, element, saveFile, select } from './controls.mjs';
 import { checkDraft, draftFor, emptyOperation, emptyPair, exampleCases, listingChanges, readDraft, suggestId } from './draft.mjs';
 import { maxListingBytes } from './listing.mjs';
@@ -9,8 +10,12 @@ const timed = { external_id: 'id', title: 'name', start_time: 'start_at', end_ti
 const direction = op => op.side === 'outputs' ? 'Sends' : 'Accepts';
 const isEventOutput = op => op.side === 'outputs' && op.collection === 'events';
 
-export function createBuilder({ tools, fields, collections, mark, showPage }) {
+export function createBuilder({ tools, entryFor, fields, collections, mark, showPage }) {
   let draft, original, active, dirty, manualId;
+  const submission = createSubmission(() => {
+    dirty = false;
+    control('status').textContent = 'Submitted for review';
+  });
   const current = () => draft.operations[active];
   const canReplace = () => !dirty || confirm('Discard the unsaved edits in this draft?');
   select(control('source'), [['', 'New tool'], ...tools.map(tool => [tool.id, tool.name])]);
@@ -54,16 +59,18 @@ export function createBuilder({ tools, fields, collections, mark, showPage }) {
         dirty = false;
         control('status').textContent = 'Downloaded ' + tool.id + '.json';
       });
-      save.className = 'primary';
+      const differences = listingChanges(original, tool);
+      const canSubmit = submission.review({ text, tool, differences, base: original ? entryFor(original).sha256 : undefined });
+      if (!canSubmit) save.className = 'primary';
       files.append(save);
       if (tested) files.append(download('Download UEF sample', tested.example, tool.id + '-example'));
-      const differences = listingChanges(original, tool);
       changes.hidden = !differences.length;
       changes.querySelector('summary').textContent = 'Review changes (' + differences.length + ')';
       changes.querySelector('ul').replaceChildren(...differences.map(text => element('li', text)));
       code.textContent = text;
       preview.hidden = false;
     } catch (error) {
+      submission.invalidate();
       code.textContent = '';
       changes.hidden = true;
       changes.querySelector('ul').replaceChildren();
@@ -165,6 +172,7 @@ export function createBuilder({ tools, fields, collections, mark, showPage }) {
   }
 
   function load(next, source, operation) {
+    submission.clear();
     draft = next;
     original = source;
     dirty = false;
