@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'; connect-src https://api.soundchecklive.io/api/v1/public/uef/submissions">
   <meta name="referrer" content="no-referrer">
   <title>UEF integration marketplace · Soundcheck Live</title>
   <meta name="description" content="Compare the fields live event tools send and accept, explore the Universal Event Format and contribute a mapping. No sign-in required.">
@@ -146,6 +146,8 @@
           <p id="draft-count"></p>
           <div id="draft-result" role="status" aria-live="polite"></div>
           <button id="draft-fix" type="button">Go to field</button>
+          <div id="review-action"></div>
+          <p id="review-hint" class="note" hidden></p>
           <div id="draft-files"></div>
           <details id="draft-changes" hidden>
             <summary>Review changes</summary>
@@ -155,10 +157,8 @@
             <summary>View listing JSON</summary>
             <pre tabindex="0" id="draft-json"></pre>
           </details>
-          <h3>Submit for review</h3>
-          <p>Download the JSON and propose just that file in <a href="https://github.com/soundchecklive/live-event-tools/tree/main/marketplace/listings" target="_blank" rel="noopener">marketplace/listings</a>. You can also <a href="https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml" target="_blank" rel="noopener">suggest a change on GitHub</a>.</p>
-          <p><a href="https://github.com/soundchecklive/live-event-tools/blob/main/marketplace/README.md#contribute-a-listing" target="_blank" rel="noopener">Contribution guide</a></p>
-          <p class="notice">Drafts stay in this tab until you download them. Leave out credentials and customer data. Only a reviewer can publish a listing.</p>
+          <p class="notice">Prefer GitHub? <a href="https://github.com/soundchecklive/live-event-tools/blob/main/marketplace/README.md#contribute-a-listing" target="_blank" rel="noopener">Open a pull request</a> or <a href="https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml" target="_blank" rel="noopener">suggest a change</a>.</p>
+          <p class="note">Edits stay in this tab until you submit or download them. Only a reviewer can publish a listing.</p>
         </section>
       </div>
     </section>
@@ -168,6 +168,46 @@
       <p>Names and logos belong to their owners and identify the tools. Only the exact direction and collection marked <strong>Verified native</strong> have passed partner review.</p>
     </footer>
   </main>
+  <dialog id="review" aria-labelledby="review-title" aria-describedby="review-intro">
+    <h2 id="review-title" tabindex="-1">Submit for review</h2>
+    <p id="review-intro"></p>
+    <div id="review-fields">
+      <div id="review-summary">
+        <strong id="review-product"></strong>
+        <div id="review-coverage"></div>
+        <details id="review-diff" hidden>
+          <summary>Changes to this listing</summary>
+          <ul></ul>
+        </details>
+        <details id="review-file">
+          <summary>Listing JSON</summary>
+          <pre id="review-json" tabindex="0"></pre>
+        </details>
+      </div>
+      <label>Submitting as
+        <select id="review-channel">
+          <option value="community">Community contributor</option>
+          <option value="provider">I represent this provider</option>
+        </select>
+      </label>
+      <label>Note for reviewers (optional)
+        <textarea id="review-note" maxlength="500" rows="2" placeholder="What changed or what should we check?"></textarea>
+      </label>
+      <label class="review-consent">
+        <input type="checkbox" id="review-consent">
+        <span>I can share this listing for publication. I used public links and invented examples, with no credentials or personal data.</span>
+      </label>
+    </div>
+    <p id="review-error" role="alert"></p>
+    <div id="review-receipt" hidden>
+      <p>Save this reference for any follow-up.</p>
+      <code id="review-reference"></code>
+    </div>
+    <div class="row review-actions">
+      <button type="button" id="review-back">Back to editing</button>
+      <button type="button" id="review-send" class="primary" disabled>Send to Soundcheck</button>
+    </div>
+  </dialog>
   <dialog id="submit" aria-labelledby="submit-title">
     <div class="row">
       <h2 id="submit-title">List a tool for free</h2>

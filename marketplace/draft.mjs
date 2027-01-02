@@ -30,7 +30,7 @@ function issue(target, message, operation) {
   throw Object.assign(new Error(message), { target, operation });
 }
 
-const https = 'Use an HTTPS link without sign-in details, a query or a fragment.';
+const https = 'Use a public HTTPS domain without sign-in details, a query or a fragment.';
 
 function identity(tool, tools, originalId) {
   if (!toolName.safeParse(tool.name).success) issue('name', 'Enter a product name of up to 80 characters.');
@@ -170,6 +170,15 @@ export function exampleCases(op) {
   });
 }
 
+function sameData(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameData(a[key], b[key]));
+}
+
+const describePath = path => Array.isArray(path) ? path.join(' or ') : path;
+
 // Compare directions independently. Dropping a field or a sample should be visible before submission.
 export function listingChanges(original, draft) {
   const changes = [];
@@ -189,15 +198,16 @@ export function listingChanges(original, draft) {
         continue;
       }
       if (was.docs !== now.docs) changes.push(label + 'Updated documentation');
-      if (JSON.stringify(was.sample) !== JSON.stringify(now.sample)) {
+      if (!sameData(was.sample, now.sample)) {
         changes.push(label + (now.sample ? 'Updated test cases' : 'Removed test cases'));
       }
       for (const key of new Set([...Object.keys(was.fields), ...Object.keys(now.fields)])) {
         const from = was.fields[key];
         const to = now.fields[key];
-        if (JSON.stringify(from) === JSON.stringify(to)) continue;
-        const action = !from ? 'Added' : !to ? 'Removed' : 'Changed';
-        changes.push(label + action + ' ' + key);
+        if (sameData(from, to)) continue;
+        if (!from) changes.push(label + 'Added ' + key + ' (' + describePath(to) + ')');
+        else if (!to) changes.push(label + 'Removed ' + key + ' (' + describePath(from) + ')');
+        else changes.push(label + 'Changed ' + key + ' from ' + describePath(from) + ' to ' + describePath(to));
       }
     }
   }

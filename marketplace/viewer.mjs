@@ -349,7 +349,7 @@ function start(data) {
       element('p', 'These are field matches only. Check required values, data types, time zones and permissions before connecting tools.', 'note'), docs);
   }
 
-  const openBuilder = createBuilder({ tools, fields: data.fields, collections: choices(collections), mark, showPage });
+  const openBuilder = createBuilder({ tools, entryFor, fields: data.fields, collections: choices(collections), mark, showPage });
   $('build-link').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

@@ -60,7 +60,9 @@ soundcheck directory venues --city austin--tx--us
 
 Use the [marketplace](https://soundchecklive.github.io/live-event-tools/) to find a tool by field or collection. [Explore UEF fields](https://soundchecklive.github.io/live-event-tools/#fields), compare one tool's output with another's input, or [download the JSON catalog](https://soundchecklive.github.io/live-event-tools/uef-marketplace.json). The catalog works without sign-in and grants no access to a provider account.
 
-[Build a listing](https://soundchecklive.github.io/live-event-tools/#build) in your browser or [edit a copy of Luma](https://soundchecklive.github.io/live-event-tools/#build?tool=luma). Map fields in each direction, check invented examples and download a JSON file for review. Nothing is submitted automatically. For an offline copy, follow the [local build instructions](marketplace/README.md#open-the-catalog).
+[Build a listing](https://soundchecklive.github.io/live-event-tools/#build) in your browser or [edit a copy of Luma](https://soundchecklive.github.io/live-event-tools/#build?tool=luma). Map fields in each direction and test with invented examples. Choose **Submit for review**, identify yourself as a community contributor or provider, and check the listing before you send it. Save the reference for follow-up. Submissions are private until maintainers publish the reviewed mapping. No GitHub account is required.
+
+You can also [build an offline copy](marketplace/README.md#open-the-catalog), download your listing and reopen it in the online builder with **Open JSON**.
 
 **Listings are free.** Anyone can [suggest a tool or logo](https://github.com/soundchecklive/live-event-tools/issues/new?template=connector.yml), [contribute a mapping](marketplace/README.md#contribute-a-listing) or [volunteer to maintain it](https://github.com/soundchecklive/live-event-tools/issues/new?template=maintainer.yml). Providers can [request a verified native integration](https://docs.soundchecklive.io/developers/partners) through the partner program. Review applies to the specific data direction and collection. A logo identifies a tool and carries no endorsement.
 
